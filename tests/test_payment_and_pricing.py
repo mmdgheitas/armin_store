@@ -7,6 +7,7 @@ from app.services.orders import (
     create_checkout_order,
     initiate_gateway_payment,
     process_payment_callback,
+    transition_order_status,
 )
 
 
@@ -104,6 +105,53 @@ def test_payment_callback_idempotency_and_amount_mismatch(app):
         assert ok_m is False
         assert "مطابقت" in msg_m
         assert ord_m["order_status"] == "failed"
+    conn.close()
+
+
+def test_late_payment_after_cancellation_is_recorded_without_reopening_order(app):
+    conn = create_connection(app.config["DATABASE_PATH"])
+    variant = conn.execute(
+        "SELECT id FROM product_variants WHERE sku = 'ARM-RICE-TH-1K'"
+    ).fetchone()
+    order = create_checkout_order(
+        conn,
+        user_id=None,
+        lines_input=[(int(variant["id"]), 1)],
+        customer_name="مشتری آزمایشی",
+        customer_mobile="09121112233",
+        customer_email="",
+        shipping_province="تهران",
+        shipping_city="تهران",
+        shipping_address="خیابان نمونه",
+        shipping_postal_code="1234567890",
+        payment_method="bitpay",
+        clear_user_cart=False,
+    )
+    conn.execute(
+        "INSERT INTO payments (order_id, gateway, id_get, amount_rial, status) VALUES (?, 'bitpay', '888888', ?, 'redirected')",
+        (order["id"], order["total_rial"]),
+    )
+    cancelled, _ = transition_order_status(
+        conn,
+        order_id=int(order["id"]),
+        new_status="cancelled",
+        actor_user_id=None,
+        note="لغو پیش از دریافت callback",
+    )
+    assert cancelled is True
+
+    with app.app_context():
+        ok, updated, _ = process_payment_callback(
+            conn,
+            gateway=BitpayGateway(api_key="", mode="mock"),
+            id_get="888888",
+            trans_id="12345678",
+        )
+    assert ok is True
+    assert updated["order_status"] == "cancelled"
+    assert updated["payment_status"] == "paid"
+    assert updated["stock_restocked"] == 1
+    assert "نیازمند بررسی فوری" in updated["admin_note"]
     conn.close()
 
 
