@@ -2,11 +2,14 @@ from __future__ import annotations
 
 import json
 import logging
+
+import bleach
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from urllib.parse import unquote
 
 from flask import Flask, g, redirect, render_template, request
+from markupsafe import Markup
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_wtf.csrf import CSRFProtect
@@ -128,6 +131,21 @@ def create_app(config_class: type[Config] = Config) -> Flask:
     app.jinja_env.filters["jalali_date"] = to_jalali_date
     app.jinja_env.filters["fa_digits"] = to_persian_digits
     app.jinja_env.filters["to_json"] = lambda v: json.dumps(v, ensure_ascii=False)
+    app.jinja_env.filters["sanitize_html"] = lambda value: Markup(
+        bleach.clean(
+            str(value or ""),
+            tags={"a", "div", "span", "p", "strong", "b", "small", "img"},
+            attributes={
+                "a": ["href", "title", "target", "rel", "class"],
+                "img": ["src", "alt", "title", "width", "height", "class"],
+                "div": ["class"],
+                "span": ["class"],
+                "p": ["class"],
+            },
+            protocols={"https", "http", "mailto"},
+            strip=True,
+        )
+    )
 
     @app.before_request
     def _before_request():
