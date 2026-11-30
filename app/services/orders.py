@@ -438,6 +438,72 @@ def process_payment_callback(
             raw_response=vres.raw_response,
         )
 
+    # A second valid invoice for an already-paid order is a real duplicate charge risk.
+    # Record it explicitly for manual refund instead of silently ignoring the callback.
+    if order["payment_status"] == "paid":
+        duplicate_note = (
+            f"هشدار پرداخت تکراری: تراکنش {trans_id} برای سفارش قبلاً پرداخت‌شده تایید شد؛ "
+            "استرداد مبلغ اضافه باید بررسی شود."
+        )
+        with transaction(conn, immediate=True):
+            conn.execute(
+                """
+                UPDATE payments
+                SET status = 'duplicate_paid', trans_id = ?, card_num = ?,
+                    raw_request = ?, raw_response = ?, verified_at = ?, updated_at = ?
+                WHERE id = ?
+                """,
+                (
+                    str(trans_id),
+                    vres.card_num,
+                    vres.raw_request,
+                    vres.raw_response,
+                    ts,
+                    ts,
+                    pay_row["id"],
+                ),
+            )
+            conn.execute(
+                """
+                UPDATE orders
+                SET admin_note = CASE
+                    WHEN COALESCE(admin_note, '') = '' THEN ?
+                    ELSE admin_note || char(10) || ?
+                END,
+                updated_at = ?
+                WHERE id = ?
+                """,
+                (duplicate_note, duplicate_note, ts, order["id"]),
+            )
+            conn.execute(
+                """
+                INSERT INTO order_status_history (order_id, from_status, to_status, note, changed_by_user_id, created_at)
+                VALUES (?, ?, ?, ?, NULL, ?)
+                """,
+                (order["id"], order["order_status"], order["order_status"], duplicate_note, ts),
+            )
+        try:
+            send_admin_alert_sms(
+                conn,
+                toggle_key="sms_event_new_order_admin",
+                template_setting_key="smsir_admin_order_template_id",
+                event_type="duplicate_successful_payment",
+                params={
+                    "ORDER": order["order_number"],
+                    "AMOUNT": str(int(order["total_rial"]) // 10),
+                },
+                fallback_text=(
+                    f"هشدار فوری: پرداخت تکراری سفارش {order['order_number']} تایید شد؛ "
+                    "استرداد مبلغ اضافه را بررسی کنید."
+                ),
+            )
+        except Exception as exc:
+            logger.warning("Duplicate payment alert SMS failed: %s", exc)
+        updated = get_order_by_id(conn, int(order["id"]))
+        return False, dict(updated) if updated else dict(order), (
+            "این سفارش قبلاً پرداخت شده بود؛ تراکنش اضافه ثبت و برای بررسی استرداد به مدیر اطلاع داده شد."
+        )
+
     just_marked_paid = False
     stock_issue = False
     late_payment = order["order_status"] not in {"pending_payment", "failed"}
