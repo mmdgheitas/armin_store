@@ -82,6 +82,22 @@ def create_app(config_class: type[Config] = Config) -> Flask:
             raise RuntimeError(
                 "Missing required production secrets: " + ", ".join(missing)
             )
+        secret_values = {
+            key: str(app.config.get(key, "")).strip()
+            for key in required_secrets
+        }
+        weak_markers = ("change-this", "your-", "example", "dev-insecure", "password")
+        weak = [
+            key for key, value in secret_values.items()
+            if len(value) < 32 or any(marker in value.lower() for marker in weak_markers)
+        ]
+        if weak:
+            raise RuntimeError(
+                "Production secrets must be unique, random values of at least 32 characters: "
+                + ", ".join(weak)
+            )
+        if secret_values["SECRET_KEY"] == secret_values["OTP_SECRET"]:
+            raise RuntimeError("SECRET_KEY and OTP_SECRET must be different values.")
         if app.config.get("PAYMENT_MODE", "mock").strip().lower() != "production":
             raise RuntimeError(
                 "Production requires PAYMENT_MODE=production. Mock and test payment modes are forbidden."
