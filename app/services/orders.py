@@ -439,6 +439,8 @@ def process_payment_callback(
         )
 
     just_marked_paid = False
+    stock_issue = False
+    late_payment = order["order_status"] not in {"pending_payment", "failed"}
     with transaction(conn, immediate=True):
         # Atomic guard against concurrent duplicate callbacks
         cur = conn.execute(
@@ -454,17 +456,52 @@ def process_payment_callback(
         )
         if cur.rowcount == 1:
             just_marked_paid = True
-            # If stock had been restocked earlier (e.g. edge case), re-reserve
             fresh = get_order_by_id(conn, int(order["id"]))
-            if fresh and fresh["stock_restocked"]:
-                items = conn.execute(
-                    "SELECT variant_id, quantity FROM order_items WHERE order_id = ?",
+
+            # A late callback must never silently revive a cancelled/refunded order.
+            # For failed orders, only re-reserve if every line is still available.
+            if fresh and fresh["stock_restocked"] and not late_payment:
+                stock_rows = conn.execute(
+                    """
+                    SELECT oi.variant_id, oi.quantity, v.stock_quantity
+                    FROM order_items oi
+                    LEFT JOIN product_variants v ON v.id = oi.variant_id
+                    WHERE oi.order_id = ?
+                    """,
                     (order["id"],),
                 ).fetchall()
-                reserve_order_stock(
-                    conn,
-                    order_id=int(order["id"]),
-                    lines=[(int(it["variant_id"]), int(it["quantity"])) for it in items],
+                stock_available = bool(stock_rows) and all(
+                    row["stock_quantity"] is not None
+                    and int(row["stock_quantity"]) >= int(row["quantity"])
+                    for row in stock_rows
+                )
+                if stock_available:
+                    reserve_order_stock(
+                        conn,
+                        order_id=int(order["id"]),
+                        lines=[(int(row["variant_id"]), int(row["quantity"])) for row in stock_rows],
+                    )
+                else:
+                    stock_issue = True
+
+            if stock_issue or late_payment:
+                review_note = (
+                    "نیازمند بررسی فوری: پرداخت آنلاین تایید شده اما موجودی برای رزرو مجدد کافی نیست."
+                    if stock_issue
+                    else "نیازمند بررسی فوری: پرداخت پس از تغییر وضعیت سفارش به "
+                    + ORDER_STATUS_LABELS.get(order["order_status"], order["order_status"])
+                    + " تایید شده است؛ وضعیت ارسال/استرداد باید دستی بررسی شود."
+                )
+                conn.execute(
+                    """
+                    UPDATE orders
+                    SET admin_note = CASE
+                        WHEN COALESCE(admin_note, '') = '' THEN ?
+                        ELSE admin_note || char(10) || ?
+                    END
+                    WHERE id = ?
+                    """,
+                    (review_note, review_note, order["id"]),
                 )
 
             conn.execute(
@@ -484,6 +521,9 @@ def process_payment_callback(
                     pay_row["id"],
                 ),
             )
+            history_note = f"تایید پرداخت آنلاین (کد پیگیری: {trans_id})"
+            if stock_issue or late_payment:
+                history_note += " — هشدار: بررسی فوری موجودی/وضعیت سفارش توسط مدیر لازم است."
             conn.execute(
                 """
                 INSERT INTO order_status_history (order_id, from_status, to_status, note, changed_by_user_id, created_at)
@@ -492,7 +532,7 @@ def process_payment_callback(
                 (
                     order["id"],
                     order["order_status"],
-                    f"تایید پرداخت آنلاین (کد پیگیری: {trans_id})",
+                    history_note,
                     ts,
                 ),
             )
@@ -522,12 +562,20 @@ def process_payment_callback(
                 conn,
                 toggle_key="sms_event_new_order_admin",
                 template_setting_key="smsir_admin_order_template_id",
-                event_type="new_paid_order_admin",
+                event_type=(
+                    "paid_order_stock_or_status_review"
+                    if stock_issue or late_payment
+                    else "new_paid_order_admin"
+                ),
                 params={
                     "ORDER": order["order_number"],
                     "AMOUNT": str(int(order["total_rial"]) // 10),
                 },
-                fallback_text=f"سفارش جدید پرداخت شد: {order['order_number']} - مبلغ {format_toman(order['total_rial'])}",
+                fallback_text=(
+                    f"هشدار فوری: پرداخت سفارش {order['order_number']} تایید شد، اما بررسی دستی موجودی/وضعیت لازم است."
+                    if stock_issue or late_payment
+                    else f"سفارش جدید پرداخت شد: {order['order_number']} - مبلغ {format_toman(order['total_rial'])}"
+                ),
             )
         except Exception as exc:
             logger.warning("Order paid SMS dispatch failed: %s", exc)
