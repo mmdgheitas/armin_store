@@ -48,11 +48,10 @@
       </div>
 
       <div class="hero-visual-col" data-tilt-stage>
-        <div class="hero-blob-halo" aria-hidden="true"></div>
-        <div class="hero-blob-frame">
+        <div class="hero-image-frame">
           {% for b in hero_banners %}
           <div class="hero-slide {% if loop.first %}active{% endif %}">
-            <img src="{{ url_for('shop.serve_media', filename=b.image_path) }}" alt="{{ b.title }}" width="800" height="600">
+            <img src="{{ url_for('shop.serve_media', filename=b.image_path) }}" alt="{{ b.title }}">
           </div>
           {% endfor %}
         </div>

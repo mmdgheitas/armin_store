@@ -181,9 +181,9 @@ button, input, select, textarea {
   100% { background-position: 0% 50%; }
 }
 
-@keyframes heroZoom {
-  from { transform: scale(1.09); }
-  to { transform: scale(1.01); }
+@keyframes heroFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes sparkleTwinkle {
@@ -625,32 +625,35 @@ button, input, select, textarea {
   padding: 14px;
   transition: transform 0.2s ease-out;
 }
-.hero-blob-halo {
-  position: absolute;
-  inset: 8px;
-  background: linear-gradient(135deg, rgba(21, 128, 94, 0.22), rgba(242, 143, 39, 0.26), rgba(226, 109, 144, 0.22));
-  filter: blur(22px);
-  border-radius: 50%;
-  animation: morphBlob 9s ease-in-out infinite;
-}
-.hero-blob-frame {
+.hero-image-frame {
   position: relative;
   width: 100%;
-  max-width: 470px;
-  aspect-ratio: 4 / 3.25;
+  max-width: 480px;
   overflow: hidden;
-  border: 4px solid rgba(255, 255, 255, 0.92);
-  box-shadow: 0 22px 46px rgba(21, 70, 52, 0.2);
-  border-radius: 54% 46% 62% 38% / 44% 58% 42% 56%;
-  animation: morphBlob 10s ease-in-out infinite;
+  border-radius: 26px;
+  border: 3px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 20px 44px rgba(21, 70, 52, 0.16);
+  background: var(--surface-alt);
 }
-.hero-slide { display: none; width: 100%; height: 100%; }
-.hero-slide.active { display: block; }
+.hero-image-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 250, 240, 0) 64%, rgba(255, 246, 232, 0.45) 100%);
+  box-shadow: inset 0 0 28px rgba(255, 250, 240, 0.35);
+}
+.hero-slide { display: none; width: 100%; }
+.hero-slide.active {
+  display: block;
+  animation: heroFadeIn 0.75s ease both;
+}
 .hero-slide img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  animation: heroZoom 9s var(--ease-smooth) forwards;
+  height: auto;
+  max-height: 460px;
+  object-fit: contain;
+  display: block;
 }
 
 .orbital-chip {

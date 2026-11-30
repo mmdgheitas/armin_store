@@ -62,13 +62,19 @@ def _make_sample_image(
     size=(800, 600),
     source_image: str | None = None,
     centering: tuple[float, float] = (0.5, 0.5),
+    preserve_aspect: bool = False,
 ) -> dict[str, str]:
     out = upload_root / Path(rel_base).parent
     out.mkdir(parents=True, exist_ok=True)
     src_path = (SEED_ASSETS_DIR / source_image) if source_image else None
     if src_path and src_path.exists():
         with Image.open(src_path) as raw:
-            img = ImageOps.fit(raw.convert("RGB"), size, method=Image.Resampling.LANCZOS, centering=centering)
+            conv = raw.convert("RGB")
+            if preserve_aspect:
+                img = conv.copy()
+                img.thumbnail(size, Image.Resampling.LANCZOS)
+            else:
+                img = ImageOps.fit(conv, size, method=Image.Resampling.LANCZOS, centering=centering)
     else:
         img = Image.new("RGB", size, bg_rgb)
         draw = ImageDraw.Draw(img)
@@ -400,9 +406,9 @@ def run_seed(db_path: str | None = None, upload_dir: str | None = None) -> None:
                 )
                 recalculate_product_rating(conn, pid)
 
-        # 6. Hero Banners
-        b1 = _make_sample_image(up_root, "banners/hero_1", (21, 128, 94), (242, 143, 39), (960, 760), source_image="hero_rice.jpg", centering=(0.5, 0.55))
-        b2 = _make_sample_image(up_root, "banners/hero_2", (124, 77, 155), (242, 143, 39), (960, 760), source_image="spices_saffron.jpg", centering=(0.5, 0.5))
+        # 6. Hero Banners (preserve full uncropped artwork)
+        b1 = _make_sample_image(up_root, "banners/hero_1", (21, 128, 94), (242, 143, 39), (1200, 1200), source_image="hero_rice.jpg", preserve_aspect=True)
+        b2 = _make_sample_image(up_root, "banners/hero_2", (124, 77, 155), (242, 143, 39), (1200, 1200), source_image="spices_saffron.jpg", preserve_aspect=True)
         if conn.execute("SELECT COUNT(*) FROM banners").fetchone()[0] == 0:
             conn.execute(
                 """
