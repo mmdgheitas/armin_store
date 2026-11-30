@@ -72,8 +72,27 @@ def create_app(config_class: type[Config] = Config) -> Flask:
     )
     app.config.from_object(config_class)
 
-    if app.config.get("IS_PROD") and not app.config.get("SECRET_KEY"):
-        raise RuntimeError("SECRET_KEY must be set in production environment.")
+    if app.config.get("IS_PROD"):
+        required_secrets = ("SECRET_KEY", "OTP_SECRET")
+        missing = [key for key in required_secrets if not app.config.get(key)]
+        if missing:
+            raise RuntimeError(
+                "Missing required production secrets: " + ", ".join(missing)
+            )
+        if app.config.get("PAYMENT_MODE", "mock").strip().lower() == "mock":
+            raise RuntimeError(
+                "PAYMENT_MODE=mock is forbidden in production. Configure Bitpay test or production mode explicitly."
+            )
+        if app.config.get("SMS_MODE", "mock").strip().lower() == "mock":
+            raise RuntimeError(
+                "SMS_MODE=mock is forbidden in production. Configure the real SMS provider explicitly."
+            )
+        if str(app.config.get("RATELIMIT_STORAGE_URI", "memory://")).startswith("memory://"):
+            raise RuntimeError(
+                "A shared rate-limit backend (for example Redis) is required in production."
+            )
+        if not str(app.config.get("BASE_URL", "")).startswith("https://"):
+            raise RuntimeError("BASE_URL must use HTTPS in production.")
 
     Path(app.config["UPLOAD_FOLDER"]).mkdir(parents=True, exist_ok=True)
     _configure_logging(app)
