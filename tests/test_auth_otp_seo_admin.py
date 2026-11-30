@@ -13,8 +13,8 @@ from tests.conftest import extract_csrf
 def test_production_rejects_unsafe_mock_configuration(tmp_path):
     class UnsafeProductionConfig(TestingConfig):
         IS_PROD = True
-        SECRET_KEY = "production-secret"
-        OTP_SECRET = "production-otp-secret"
+        SECRET_KEY = "prod-secret-" + ("a" * 40)
+        OTP_SECRET = "prod-otp-secret-" + ("b" * 40)
         PAYMENT_MODE = "mock"
         SMS_MODE = "production"
         RATELIMIT_STORAGE_URI = "redis://localhost:6379/2"
