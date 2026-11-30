@@ -79,9 +79,9 @@ def create_app(config_class: type[Config] = Config) -> Flask:
             raise RuntimeError(
                 "Missing required production secrets: " + ", ".join(missing)
             )
-        if app.config.get("PAYMENT_MODE", "mock").strip().lower() == "mock":
+        if app.config.get("PAYMENT_MODE", "mock").strip().lower() != "production":
             raise RuntimeError(
-                "PAYMENT_MODE=mock is forbidden in production. Configure Bitpay test or production mode explicitly."
+                "Production requires PAYMENT_MODE=production. Mock and test payment modes are forbidden."
             )
         if app.config.get("SMS_MODE", "mock").strip().lower() == "mock":
             raise RuntimeError(
