@@ -79,6 +79,22 @@ def test_admin_slug_redirect_rbac_and_end_to_end_checkout(app, client):
     assert r_unauth.status_code == 302
     assert "/admin/login" in r_unauth.headers["Location"]
 
+    # Admin accounts must not establish an admin session through customer login.
+    customer_login_page = client.get("/auth/login")
+    customer_csrf = extract_csrf(customer_login_page.data)
+    blocked_admin_login = client.post(
+        "/auth/login",
+        data={
+            "csrf_token": customer_csrf,
+            "auth_mode": "password",
+            "email": "admin@arminstore.ir",
+            "password": "ChangeMe123!@#",
+        },
+        follow_redirects=False,
+    )
+    assert blocked_admin_login.status_code == 200
+    assert "ورود مدیران فقط از صفحه ورود مدیریت" in blocked_admin_login.text
+
     # Login as super_admin
     r_login_page = client.get("/admin/login")
     csrf_tok = extract_csrf(r_login_page.data)
