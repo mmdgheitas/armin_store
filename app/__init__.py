@@ -86,9 +86,15 @@ def create_app(config_class: type[Config] = Config) -> Flask:
             raise RuntimeError(
                 "Production requires PAYMENT_MODE=production. Mock and test payment modes are forbidden."
             )
-        if app.config.get("SMS_MODE", "mock").strip().lower() == "mock":
+        if not app.config.get("BITPAY_API_KEY"):
+            raise RuntimeError("BITPAY_API_KEY must be configured in production.")
+        if app.config.get("SMS_MODE", "mock").strip().lower() != "production":
             raise RuntimeError(
-                "SMS_MODE=mock is forbidden in production. Configure the real SMS provider explicitly."
+                "Production requires SMS_MODE=production; mock SMS is forbidden."
+            )
+        if not app.config.get("SMSIR_API_KEY") or not app.config.get("SMSIR_LINE_NUMBER"):
+            raise RuntimeError(
+                "SMSIR_API_KEY and SMSIR_LINE_NUMBER must be configured in production."
             )
         if str(app.config.get("RATELIMIT_STORAGE_URI", "memory://")).startswith("memory://"):
             raise RuntimeError(
