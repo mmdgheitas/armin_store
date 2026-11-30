@@ -1,86 +1,115 @@
 {% extends "base.html" %}
 {% block content %}
 
-<section class="hero-section">
+<section class="hero-stage">
+  <div class="hero-particles" aria-hidden="true">
+    <span class="firefly f1"></span>
+    <span class="firefly f2"></span>
+    <span class="firefly f3"></span>
+    <span class="firefly f4"></span>
+    <span class="firefly f5"></span>
+    <span class="firefly f6"></span>
+  </div>
+
   {% if hero_banners %}
-  <div class="hero-slider">
-    <div class="hero-sparkles" aria-hidden="true">
-      <span class="sparkle s1">✦</span>
-      <span class="sparkle s2">✦</span>
-      <span class="sparkle s3">✧</span>
-    </div>
-    {% for b in hero_banners %}
-    <div class="hero-slide {% if loop.first %}active{% endif %}">
-      <img src="{{ url_for('shop.serve_media', filename=b.image_path) }}" alt="{{ b.title }}" width="1200" height="440">
-      <div class="hero-overlay">
-        <span class="hero-eyebrow">🌾 دست‌چین اصیل شمال و مزارع ایران</span>
-        {% if loop.first %}<h1>{{ b.title }}</h1>{% else %}<h2>{{ b.title }}</h2>{% endif %}
-        {% if b.subtitle %}<p>{{ b.subtitle }}</p>{% endif %}
-        {% if b.link_url %}
-        <div class="hero-cta-wrap">
-          <a href="{{ b.link_url }}" class="btn btn-accent btn-lg">{{ b.button_text or 'مشاهده محصولات' }} ←</a>
+    <div class="hero-split">
+      <div class="hero-copy-col">
+        <span class="hero-eyebrow">✨ سرزمین عطر و برکت شالیزارهای شمال</span>
+        {% for b in hero_banners %}
+        <div class="hero-text-slide {% if loop.first %}active{% endif %}" data-hero-text="{{ loop.index0 }}">
+          {% if loop.first %}
+            <h1 class="hero-title-magic">{{ b.title }}</h1>
+          {% else %}
+            <h2 class="hero-title-magic">{{ b.title }}</h2>
+          {% endif %}
+          {% if b.subtitle %}<p class="hero-lead">{{ b.subtitle }}</p>{% endif %}
+          <div class="hero-cta-row">
+            {% if b.link_url %}
+            <a href="{{ b.link_url }}" class="btn btn-accent btn-lg btn-glow">{{ b.button_text or 'مشاهده محصولات' }} ✨</a>
+            {% endif %}
+            <a href="{{ url_for('shop.products_list') }}" class="btn btn-outline btn-lg">گشت‌وگذار در فروشگاه</a>
+          </div>
+        </div>
+        {% endfor %}
+
+        <div class="hero-mini-pills">
+          <span>🌾 کشت اول تضمینی</span>
+          <span>🚀 ارسال به سراسر ایران</span>
+          <span>🛡️ ۷ روز ضمانت پخت</span>
+        </div>
+
+        {% if hero_banners|length > 1 %}
+        <div class="hero-dots">
+          {% for b in hero_banners %}
+          <button type="button" class="hero-dot {% if loop.first %}active{% endif %}" aria-label="اسلاید {{ loop.index }}"></button>
+          {% endfor %}
         </div>
         {% endif %}
       </div>
+
+      <div class="hero-visual-col" data-tilt-stage>
+        <div class="hero-blob-halo" aria-hidden="true"></div>
+        <div class="hero-blob-frame">
+          {% for b in hero_banners %}
+          <div class="hero-slide {% if loop.first %}active{% endif %}">
+            <img src="{{ url_for('shop.serve_media', filename=b.image_path) }}" alt="{{ b.title }}" width="800" height="600">
+          </div>
+          {% endfor %}
+        </div>
+        <div class="orbital-chip chip-1" aria-hidden="true">🌾 طارم هاشمی اعلا</div>
+        <div class="orbital-chip chip-2" aria-hidden="true">★ ۴.۹ رضایت خریداران</div>
+        <div class="orbital-chip chip-3" aria-hidden="true">✨ عطر و طعم رویایی</div>
+      </div>
     </div>
-    {% endfor %}
-    {% if hero_banners|length > 1 %}
-    <div class="hero-dots">
-      {% for b in hero_banners %}
-      <button type="button" class="hero-dot {% if loop.first %}active{% endif %}" aria-label="اسلاید {{ loop.index }}"></button>
-      {% endfor %}
-    </div>
-    {% endif %}
-    <svg class="hero-wave" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0,24 C320,56 640,0 960,28 C1180,46 1340,18 1440,10 L1440,48 L0,48 Z" fill="var(--bg)"></path>
-    </svg>
-  </div>
   {% else %}
-  <div class="hero-fallback-card">
-    <span class="hero-eyebrow">🌾 برداشت تازه</span>
-    <h1>{{ site.site_name }}</h1>
-    <p>{{ site.site_tagline }}</p>
-    <a href="{{ url_for('shop.products_list') }}" class="btn btn-accent btn-lg">مشاهده محصولات فروشگاه ←</a>
-  </div>
+    <div class="hero-fallback-card">
+      <span class="hero-eyebrow">🌾 برداشت تازه</span>
+      <h1 class="hero-title-magic">{{ site.site_name }}</h1>
+      <p class="hero-lead">{{ site.site_tagline }}</p>
+      <a href="{{ url_for('shop.products_list') }}" class="btn btn-accent btn-lg btn-glow">مشاهده محصولات فروشگاه ✨</a>
+    </div>
   {% endif %}
 </section>
 
 <section class="section-block">
-  <div class="section-header">
-    <div>
-      <span class="section-kicker">گنجینه طعم‌های اصیل</span>
-      <h2 class="section-title">دسته‌بندی‌های اصلی</h2>
-    </div>
-    <a href="{{ url_for('shop.products_list') }}" class="btn btn-outline btn-sm">مشاهده همه</a>
+  <div class="section-header centered-header">
+    <span class="section-kicker">🌿 باغ محصولات اصیل ایرانی</span>
+    <h2 class="section-title">تالار دسته‌بندی‌های برگزیده</h2>
   </div>
-  <div class="cat-grid">
+  <div class="cat-arch-grid">
     {% for c in categories if not c.parent_id %}
-    <a href="{{ url_for('shop.category_view', slug=c.slug) }}" class="cat-card">
-      <div class="cat-img-frame">
+    <a href="{{ url_for('shop.category_view', slug=c.slug) }}" class="cat-arch-card">
+      <div class="cat-arch-halo" aria-hidden="true"></div>
+      <div class="cat-arch-img">
         {% if c.image_path %}
-        <img src="{{ url_for('shop.serve_media', filename=c.image_path) }}" alt="{{ c.name }}" width="240" height="140" loading="lazy">
+        <img src="{{ url_for('shop.serve_media', filename=c.image_path) }}" alt="{{ c.name }}" width="260" height="200" loading="lazy">
         {% endif %}
       </div>
       <h3>{{ c.name }}</h3>
-      <span class="cat-count-pill">{{ c.product_count | fa_digits }} محصول</span>
+      <span class="cat-count-pill">{{ c.product_count | fa_digits }} محصول ←</span>
     </a>
     {% endfor %}
   </div>
 </section>
 
 {% if special_offers %}
-<section class="section-block section-tinted">
-  <div class="section-header">
-    <div>
-      <span class="section-kicker">فرصت ویژه امروز ✨</span>
-      <h2 class="section-title">پیشنهادهای شگفت‌انگیز</h2>
+<section class="section-block offers-bento">
+  <div class="offers-spotlight">
+    <div class="spotlight-particles" aria-hidden="true">
+      <span class="sparkle s1">✦</span>
+      <span class="sparkle s2">✧</span>
     </div>
-    <a href="{{ url_for('shop.products_list', offers=1) }}" class="btn btn-outline btn-sm">همه تخفیف‌ها</a>
+    <span class="spotlight-pill">✨ جشنواره شگفت‌انگیز</span>
+    <h2>طعم‌های طلایی با تخفیف ویژه</h2>
+    <p>برنج‌های خوش‌عطر شمال، زعفران درخشان قائنات و چای بهاره لاهیجان با قیمت استثنایی امروز.</p>
+    <a href="{{ url_for('shop.products_list', offers=1) }}" class="btn btn-accent btn-glow">مشاهده همه تخفیف‌ها ←</a>
   </div>
-  <div class="products-grid">
-    {% for p in special_offers %}
-      {% include "partials/_product_card.html" %}
-    {% endfor %}
+  <div class="offers-cards-wrap">
+    <div class="products-grid products-grid-compact">
+      {% for p in special_offers[:3] %}
+        {% include "partials/_product_card.html" %}
+      {% endfor %}
+    </div>
   </div>
 </section>
 {% endif %}
@@ -89,10 +118,10 @@
 <section class="section-block">
   <div class="section-header">
     <div>
-      <span class="section-kicker">انتخاب اول مشتریان 🌾</span>
+      <span class="section-kicker">👑 محبوب‌ترین‌های سفره ایرانی</span>
       <h2 class="section-title">پرفروش‌ترین محصولات</h2>
     </div>
-    <a href="{{ url_for('shop.products_list', sort='best_selling') }}" class="btn btn-outline btn-sm">بیشتر</a>
+    <a href="{{ url_for('shop.products_list', sort='best_selling') }}" class="btn btn-outline btn-sm">مشاهده بیشتر ←</a>
   </div>
   <div class="products-grid">
     {% for p in best_sellers %}
@@ -104,7 +133,7 @@
 
 {% if promo_banners %}
 <section class="section-block">
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;">
     {% for pb in promo_banners %}
     <a href="{{ pb.link_url or url_for('shop.products_list') }}" class="card promo-banner-card">
       <img src="{{ url_for('shop.serve_media', filename=pb.image_path) }}" alt="{{ pb.title }}" loading="lazy">
@@ -119,13 +148,13 @@
 {% endif %}
 
 {% if newest_products %}
-<section class="section-block">
+<section class="section-block section-tinted">
   <div class="section-header">
     <div>
-      <span class="section-kicker">تازه‌ترین عطر شالیزار 🌿</span>
+      <span class="section-kicker">🌱 تازه از شالیزار و مزرعه</span>
       <h2 class="section-title">تازه‌ترین محصولات برداشت جدید</h2>
     </div>
-    <a href="{{ url_for('shop.products_list', sort='newest') }}" class="btn btn-outline btn-sm">مشاهده همه</a>
+    <a href="{{ url_for('shop.products_list', sort='newest') }}" class="btn btn-outline btn-sm">مشاهده همه ←</a>
   </div>
   <div class="products-grid">
     {% for p in newest_products %}
@@ -138,47 +167,47 @@
 <section class="section-block" id="recently-viewed-section" style="display:none;">
   <div class="section-header">
     <div>
-      <span class="section-kicker">مرور سریع</span>
+      <span class="section-kicker">✨ مرور سریع</span>
       <h2 class="section-title">بازدیدهای اخیر شما</h2>
     </div>
   </div>
   <div class="products-grid" id="recently-viewed-list"></div>
 </section>
 
-<section class="section-block">
-  <div class="section-header">
-    <div>
-      <span class="section-kicker">تعهد کیفیت آرمین</span>
-      <h2 class="section-title">چرا خرید از {{ site.site_name }}؟</h2>
-    </div>
+<section class="section-block story-bento">
+  <div class="story-feature-card">
+    <span class="spotlight-pill">🌾 داستان کیفیت {{ site.site_name }}</span>
+    <h2>از قلب شالیزارهای طلایی تا گرمای سفره شما</h2>
+    <p>هر دانه برنج و هر گرم زعفران با وسواس از بهترین مزارع ایران انتخاب و با بسته‌بندی چندلایه ضد رطوبت ارسال می‌شود تا عطر واقعی طبیعت به خانه‌تان بیاید.</p>
+    <a href="{{ url_for('shop.static_page', slug='about') }}" class="btn btn-outline" style="background:rgba(255,255,255,0.92);">آشنایی بیشتر با ما ←</a>
   </div>
-  <div class="trust-grid">
+  <div class="story-steps-grid">
     <div class="trust-card">
       <div class="trust-icon">🌾</div>
       <div>
-        <h3>اصالت و تازگی مستقیم از کشاورز</h3>
-        <p>تمامی برنج‌ها، حبوبات و ادویه‌جات بدون واسطه و با ضمانت خلوص عرضه می‌شوند.</p>
+        <h3>اصالت مستقیم از کشاورز</h3>
+        <p>بدون واسطه با تضمین یکدستی و خلوص کامل.</p>
       </div>
     </div>
     <div class="trust-card">
       <div class="trust-icon">📦</div>
       <div>
-        <h3>بسته‌بندی بهداشتی و ارسال سریع</h3>
-        <p>بسته‌بندی مقاوم چندلایه برای حفظ عطر و طعم و ارسال به سراسر ایران.</p>
+        <h3>بسته‌بندی جادویی و ایمن</h3>
+        <p>حفظ کامل عطر و رطوبت در مسیر ارسال.</p>
       </div>
     </div>
     <div class="trust-card">
       <div class="trust-icon">🛡️</div>
       <div>
-        <h3>ضمانت بازگشت وجه</h3>
-        <p>در صورت عدم رضایت از پخت یا کیفیت کالا تا ۷ روز امکان مرجوعی وجود دارد.</p>
+        <h3>۷ روز ضمانت عطر و پخت</h3>
+        <p>بازگشت بی‌قیدوشرط وجه در صورت عدم رضایت.</p>
       </div>
     </div>
     <div class="trust-card">
       <div class="trust-icon">💳</div>
       <div>
-        <h3>پرداخت امن شاپرک</h3>
-        <p>پرداخت آنلاین مطمئن از طریق درگاه بانکی و پشتیبانی تلفنی پاسخگو.</p>
+        <h3>پرداخت مطمئن بانکی</h3>
+        <p>تراکنش امن شاپرک و پشتیبانی پاسخگو.</p>
       </div>
     </div>
   </div>

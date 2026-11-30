@@ -401,8 +401,8 @@ def run_seed(db_path: str | None = None, upload_dir: str | None = None) -> None:
                 recalculate_product_rating(conn, pid)
 
         # 6. Hero Banners
-        b1 = _make_sample_image(up_root, "banners/hero_1", (27, 59, 38), (199, 132, 36), (1200, 440), source_image="hero_rice.jpg", centering=(0.5, 0.55))
-        b2 = _make_sample_image(up_root, "banners/hero_2", (110, 79, 50), (45, 90, 60), (1200, 440), source_image="spices_saffron.jpg", centering=(0.5, 0.5))
+        b1 = _make_sample_image(up_root, "banners/hero_1", (21, 128, 94), (242, 143, 39), (960, 760), source_image="hero_rice.jpg", centering=(0.5, 0.55))
+        b2 = _make_sample_image(up_root, "banners/hero_2", (124, 77, 155), (242, 143, 39), (960, 760), source_image="spices_saffron.jpg", centering=(0.5, 0.5))
         if conn.execute("SELECT COUNT(*) FROM banners").fetchone()[0] == 0:
             conn.execute(
                 """

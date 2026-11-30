@@ -40,7 +40,7 @@
     </div>
     <div class="product-card-actions">
       {% if (p.total_stock or 0) > 0 and p.default_variant_id %}
-        <button type="button" class="btn btn-primary btn-sm" data-add-cart data-variant-id="{{ p.default_variant_id }}">افزودن به سبد</button>
+        <button type="button" class="btn btn-primary btn-sm btn-sparkle" data-add-cart data-variant-id="{{ p.default_variant_id }}">🛒 افزودن به سبد</button>
       {% else %}
         <a href="{{ url_for('shop.product_detail', slug=p.slug) }}" class="btn btn-outline btn-sm">مشاهده / خبرم کن</a>
       {% endif %}

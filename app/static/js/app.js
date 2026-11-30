@@ -40,18 +40,42 @@
     }
   }
 
-  // Hero slider
+  // Hero slider (synchronizes image blob & text column)
   const slides = document.querySelectorAll(".hero-slide");
+  const textSlides = document.querySelectorAll(".hero-text-slide");
   const dots = document.querySelectorAll(".hero-dot");
   if (slides.length > 1) {
     let cur = 0;
     const goTo = (idx) => {
       slides.forEach((s, i) => s.classList.toggle("active", i === idx));
+      textSlides.forEach((t, i) => t.classList.toggle("active", i === idx));
       dots.forEach((d, i) => d.classList.toggle("active", i === idx));
       cur = idx;
     };
     dots.forEach((d, idx) => d.addEventListener("click", () => goTo(idx)));
     setInterval(() => goTo((cur + 1) % slides.length), 6000);
+  }
+
+  // Playful Sparkle Burst on Add-to-Cart click
+  function emitSparkleBurst(sourceEl) {
+    if (!sourceEl || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = sourceEl.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const colors = ["#f28f27", "#15805e", "#e26d90", "#7c4d9b", "#ffd36e"];
+    for (let i = 0; i < 10; i++) {
+      const dot = document.createElement("span");
+      dot.className = "sparkle-burst-dot";
+      const angle = (Math.PI * 2 * i) / 10;
+      const dist = 28 + Math.random() * 28;
+      dot.style.left = `${cx}px`;
+      dot.style.top = `${cy}px`;
+      dot.style.background = colors[i % colors.length];
+      dot.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+      dot.style.setProperty("--ty", `${Math.sin(angle) * dist}px`);
+      document.body.appendChild(dot);
+      setTimeout(() => dot.remove(), 680);
+    }
   }
 
   // AJAX Add to Cart
@@ -76,6 +100,7 @@
       });
       const data = await resp.json();
       showToast(data.message || (data.ok ? "به سبد خرید اضافه شد" : "خطا"));
+      if (data.ok) emitSparkleBurst(btn);
       if (data.cart) updateCartBadge(data.cart);
     } catch {
       showToast("خطا در ارتباط با سرور.");
@@ -459,12 +484,12 @@
 
   // Tasteful staggered scroll-reveal animations
   const revealTargets = document.querySelectorAll(
-    ".section-header, .cat-card, .product-card, .trust-card"
+    ".section-header, .cat-arch-card, .product-card, .offers-spotlight, .story-feature-card, .trust-card"
   );
   if (revealTargets.length > 0 && "IntersectionObserver" in window) {
     revealTargets.forEach((el, idx) => {
       el.setAttribute("data-reveal", "");
-      el.style.transitionDelay = `${(idx % 4) * 55}ms`;
+      el.style.transitionDelay = `${(idx % 4) * 65}ms`;
     });
     const observer = new IntersectionObserver(
       (entries, obs) => {
@@ -475,8 +500,24 @@
           }
         });
       },
-      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+      { threshold: 0.08, rootMargin: "0px 0px -20px 0px" }
     );
     revealTargets.forEach((el) => observer.observe(el));
+  }
+
+  // Interactive 3D perspective tilt on hero stage & product cards (desktop pointers)
+  if (window.matchMedia("(pointer: fine)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelectorAll(".product-card, [data-tilt-stage]").forEach((card) => {
+      card.addEventListener("mousemove", (ev) => {
+        const r = card.getBoundingClientRect();
+        const x = (ev.clientX - r.left) / r.width - 0.5;
+        const y = (ev.clientY - r.top) / r.height - 0.5;
+        const maxTilt = card.hasAttribute("data-tilt-stage") ? 5 : 6;
+        card.style.transform = `perspective(800px) rotateX(${(-y * maxTilt).toFixed(2)}deg) rotateY(${(x * maxTilt).toFixed(2)}deg) translateY(-6px)`;
+      });
+      card.addEventListener("mouseleave", () => {
+        card.style.transform = "";
+      });
+    });
   }
 })();
