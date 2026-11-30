@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from app.db import create_connection
-from app.services.bitpay import BitpayGateway, GatewayVerifyResult, PaymentGateway
+from app.services.bitpay import BitpayGateway, GatewayVerifyResult, PaymentGateway, get_payment_gateway
 from app.services.cart import calculate_shipping_rial, validate_and_calculate_coupon
 from app.services.orders import (
     create_checkout_order,
@@ -104,6 +104,15 @@ def test_payment_callback_idempotency_and_amount_mismatch(app):
         assert ok_m is False
         assert "مطابقت" in msg_m
         assert ord_m["order_status"] == "failed"
+    conn.close()
+
+
+def test_production_gateway_ignores_database_test_mode_default(app):
+    conn = create_connection(app.config["DATABASE_PATH"])
+    app.config["PAYMENT_MODE"] = "production"
+    with app.app_context():
+        gateway = get_payment_gateway(conn)
+    assert gateway.mode == "production"
     conn.close()
 
 
