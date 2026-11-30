@@ -105,10 +105,31 @@ def retry(order_number: str):
     order = get_order_by_number(conn, order_number)
     if not order or not _can_view_order(dict(order)):
         abort(404)
-    if order["payment_status"] != "pending" or order["order_status"] != "pending_payment":
-        flash("این سفارش در وضعیت قابل پرداخت مجدد نیست. برای جلوگیری از فروش بدون موجودی، سفارش ناموفق باید دوباره ثبت شود.", "warning")
+    if order["payment_status"] == "paid" or order["order_status"] not in {"pending_payment", "failed"}:
+        flash("این سفارش در وضعیت قابل پرداخت مجدد نیست.", "warning")
         return redirect(url_for("payment.result", order_number=order_number))
+
+    latest_payment = conn.execute(
+        "SELECT id_get, status FROM payments WHERE order_id = ? ORDER BY id DESC LIMIT 1",
+        (order["id"],),
+    ).fetchone()
     gateway = get_payment_gateway(conn, base_url=request.host_url.rstrip("/"))
+
+    # Reuse an existing live invoice instead of creating parallel invoices for one order.
+    if (
+        order["order_status"] == "pending_payment"
+        and latest_payment
+        and latest_payment["status"] == "redirected"
+        and latest_payment["id_get"]
+    ):
+        if getattr(gateway, "mode", "") == "mock":
+            return redirect(url_for("payment.mock_gateway", id_get=latest_payment["id_get"]))
+        return redirect(gateway.gate_url_tpl.format(id_get=latest_payment["id_get"]))
+
+    if order["order_status"] == "failed" and not order["stock_restocked"]:
+        flash("رزرو موجودی سفارش قابل بازیابی نیست؛ لطفاً سفارش جدیدی ثبت کنید.", "warning")
+        return redirect(url_for("payment.result", order_number=order_number))
+
     callback_url = url_for("payment.callback", _external=True)
     ok, redirect_url, err = initiate_gateway_payment(
         conn,
