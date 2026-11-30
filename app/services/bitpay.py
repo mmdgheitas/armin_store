@@ -294,6 +294,9 @@ def get_payment_gateway(conn, *, base_url: str = "") -> PaymentGateway:
 
     if cfg_mode == "mock":
         mode = "mock"
+    elif cfg_mode == "production":
+        # Explicit production configuration must override the database's development default.
+        mode = "production"
     elif cfg_mode == "test" or db_test_mode:
         mode = "test"
     else:
