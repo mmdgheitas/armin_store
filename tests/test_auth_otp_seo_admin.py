@@ -75,7 +75,14 @@ def test_persian_normalization_and_otp_rules(app):
     conn.close()
 
 
-def test_seo_endpoints_and_persian_search(client):
+def test_seo_endpoints_and_persian_search(app, client):
+    safe_html = str(app.jinja_env.filters["sanitize_html"](
+        "<p>متن مجاز</p><script>blocked-content</script>"
+    ))
+    assert "<p>متن مجاز</p>" in safe_html
+    assert "<script" not in safe_html
+    assert "blocked-content" not in safe_html
+
     r_home = client.get("/")
     assert r_home.status_code == 200
     assert 'dir="rtl"' in r_home.text
