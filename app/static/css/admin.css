@@ -14,15 +14,15 @@
 }
 
 :root {
-  --primary: #2e5d3b;
-  --primary-dark: #1d3e26;
-  --accent: #c68422;
-  --danger: #b83227;
-  --bg: #faf5ea;
+  --primary: #1f7a5c;
+  --primary-dark: #13543e;
+  --accent: #eb8b28;
+  --danger: #d14343;
+  --bg: #fff9ee;
   --surface: #ffffff;
-  --border: #e4d9c3;
-  --text: #241d15;
-  --muted: #6e6354;
+  --border: #eadec9;
+  --text: #1e2722;
+  --muted: #626c65;
 }
 
 * { box-sizing: border-box; }
@@ -43,8 +43,8 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
   min-height: 100vh;
 }
 .admin-sidebar {
-  background: linear-gradient(180deg, #1b3824 0%, #14291b 100%);
-  color: #ede6d6;
+  background: linear-gradient(180deg, #134a37 0%, #0f3829 65%, #163336 100%);
+  color: #f3ead8;
   padding: 18px 12px;
   display: flex;
   flex-direction: column;

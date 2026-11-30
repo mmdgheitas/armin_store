@@ -4,14 +4,22 @@
 <section class="hero-section">
   {% if hero_banners %}
   <div class="hero-slider">
+    <div class="hero-sparkles" aria-hidden="true">
+      <span class="sparkle s1">✦</span>
+      <span class="sparkle s2">✦</span>
+      <span class="sparkle s3">✧</span>
+    </div>
     {% for b in hero_banners %}
     <div class="hero-slide {% if loop.first %}active{% endif %}">
-      <img src="{{ url_for('shop.serve_media', filename=b.image_path) }}" alt="{{ b.title }}" width="1200" height="360">
+      <img src="{{ url_for('shop.serve_media', filename=b.image_path) }}" alt="{{ b.title }}" width="1200" height="440">
       <div class="hero-overlay">
+        <span class="hero-eyebrow">🌾 دست‌چین اصیل شمال و مزارع ایران</span>
         {% if loop.first %}<h1>{{ b.title }}</h1>{% else %}<h2>{{ b.title }}</h2>{% endif %}
         {% if b.subtitle %}<p>{{ b.subtitle }}</p>{% endif %}
         {% if b.link_url %}
-        <div><a href="{{ b.link_url }}" class="btn btn-accent">{{ b.button_text or 'مشاهده محصولات' }}</a></div>
+        <div class="hero-cta-wrap">
+          <a href="{{ b.link_url }}" class="btn btn-accent btn-lg">{{ b.button_text or 'مشاهده محصولات' }} ←</a>
+        </div>
         {% endif %}
       </div>
     </div>
@@ -23,38 +31,50 @@
       {% endfor %}
     </div>
     {% endif %}
+    <svg class="hero-wave" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,24 C320,56 640,0 960,28 C1180,46 1340,18 1440,10 L1440,48 L0,48 Z" fill="var(--bg)"></path>
+    </svg>
   </div>
   {% else %}
-  <div class="card" style="background:linear-gradient(135deg,#1d3e26,#2e5d3b);color:#fffdf7;padding:36px;border:1px solid rgba(198,132,34,0.35);">
-    <h1 style="margin:0 0 10px;">{{ site.site_name }}</h1>
-    <p style="margin:0 0 18px;max-width:560px;">{{ site.site_tagline }}</p>
-    <a href="{{ url_for('shop.products_list') }}" class="btn btn-accent">مشاهده محصولات فروشگاه</a>
+  <div class="hero-fallback-card">
+    <span class="hero-eyebrow">🌾 برداشت تازه</span>
+    <h1>{{ site.site_name }}</h1>
+    <p>{{ site.site_tagline }}</p>
+    <a href="{{ url_for('shop.products_list') }}" class="btn btn-accent btn-lg">مشاهده محصولات فروشگاه ←</a>
   </div>
   {% endif %}
 </section>
 
 <section class="section-block">
   <div class="section-header">
-    <h2 class="section-title">دسته‌بندی‌های اصلی</h2>
+    <div>
+      <span class="section-kicker">گنجینه طعم‌های اصیل</span>
+      <h2 class="section-title">دسته‌بندی‌های اصلی</h2>
+    </div>
     <a href="{{ url_for('shop.products_list') }}" class="btn btn-outline btn-sm">مشاهده همه</a>
   </div>
   <div class="cat-grid">
     {% for c in categories if not c.parent_id %}
     <a href="{{ url_for('shop.category_view', slug=c.slug) }}" class="cat-card">
-      {% if c.image_path %}
-      <img src="{{ url_for('shop.serve_media', filename=c.image_path) }}" alt="{{ c.name }}" width="240" height="120" loading="lazy">
-      {% endif %}
+      <div class="cat-img-frame">
+        {% if c.image_path %}
+        <img src="{{ url_for('shop.serve_media', filename=c.image_path) }}" alt="{{ c.name }}" width="240" height="140" loading="lazy">
+        {% endif %}
+      </div>
       <h3>{{ c.name }}</h3>
-      <span>{{ c.product_count | fa_digits }} محصول</span>
+      <span class="cat-count-pill">{{ c.product_count | fa_digits }} محصول</span>
     </a>
     {% endfor %}
   </div>
 </section>
 
 {% if special_offers %}
-<section class="section-block">
+<section class="section-block section-tinted">
   <div class="section-header">
-    <h2 class="section-title">پیشنهادهای شگفت‌انگیز</h2>
+    <div>
+      <span class="section-kicker">فرصت ویژه امروز ✨</span>
+      <h2 class="section-title">پیشنهادهای شگفت‌انگیز</h2>
+    </div>
     <a href="{{ url_for('shop.products_list', offers=1) }}" class="btn btn-outline btn-sm">همه تخفیف‌ها</a>
   </div>
   <div class="products-grid">
@@ -68,7 +88,10 @@
 {% if best_sellers %}
 <section class="section-block">
   <div class="section-header">
-    <h2 class="section-title">پرفروش‌ترین محصولات</h2>
+    <div>
+      <span class="section-kicker">انتخاب اول مشتریان 🌾</span>
+      <h2 class="section-title">پرفروش‌ترین محصولات</h2>
+    </div>
     <a href="{{ url_for('shop.products_list', sort='best_selling') }}" class="btn btn-outline btn-sm">بیشتر</a>
   </div>
   <div class="products-grid">
@@ -81,13 +104,13 @@
 
 {% if promo_banners %}
 <section class="section-block">
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;">
     {% for pb in promo_banners %}
-    <a href="{{ pb.link_url or url_for('shop.products_list') }}" class="card" style="padding:0;overflow:hidden;position:relative;display:block;">
-      <img src="{{ url_for('shop.serve_media', filename=pb.image_path) }}" alt="{{ pb.title }}" style="width:100%;height:190px;object-fit:cover;" loading="lazy">
-      <div style="padding:14px;">
-        <h3 style="margin:0 0 4px;">{{ pb.title }}</h3>
-        <p style="margin:0;color:var(--text-muted);font-size:0.88rem;">{{ pb.subtitle }}</p>
+    <a href="{{ pb.link_url or url_for('shop.products_list') }}" class="card promo-banner-card">
+      <img src="{{ url_for('shop.serve_media', filename=pb.image_path) }}" alt="{{ pb.title }}" loading="lazy">
+      <div class="promo-banner-body">
+        <h3>{{ pb.title }}</h3>
+        <p>{{ pb.subtitle }}</p>
       </div>
     </a>
     {% endfor %}
@@ -98,7 +121,10 @@
 {% if newest_products %}
 <section class="section-block">
   <div class="section-header">
-    <h2 class="section-title">تازه‌ترین محصولات برداشت جدید</h2>
+    <div>
+      <span class="section-kicker">تازه‌ترین عطر شالیزار 🌿</span>
+      <h2 class="section-title">تازه‌ترین محصولات برداشت جدید</h2>
+    </div>
     <a href="{{ url_for('shop.products_list', sort='newest') }}" class="btn btn-outline btn-sm">مشاهده همه</a>
   </div>
   <div class="products-grid">
@@ -111,13 +137,21 @@
 
 <section class="section-block" id="recently-viewed-section" style="display:none;">
   <div class="section-header">
-    <h2 class="section-title">بازدیدهای اخیر شما</h2>
+    <div>
+      <span class="section-kicker">مرور سریع</span>
+      <h2 class="section-title">بازدیدهای اخیر شما</h2>
+    </div>
   </div>
   <div class="products-grid" id="recently-viewed-list"></div>
 </section>
 
 <section class="section-block">
-  <h2 class="section-title" style="margin-bottom:14px;">چرا خرید از {{ site.site_name }}؟</h2>
+  <div class="section-header">
+    <div>
+      <span class="section-kicker">تعهد کیفیت آرمین</span>
+      <h2 class="section-title">چرا خرید از {{ site.site_name }}؟</h2>
+    </div>
+  </div>
   <div class="trust-grid">
     <div class="trust-card">
       <div class="trust-icon">🌾</div>

@@ -1,27 +1,31 @@
 <article class="product-card">
-  <a href="{{ url_for('shop.product_detail', slug=p.slug) }}" class="product-thumb">
-    {% if p.cover_thumb or p.cover_image %}
-      <img src="{{ url_for('shop.serve_media', filename=p.cover_thumb or p.cover_image) }}"
-           alt="{{ p.cover_alt or p.title }}"
-           width="400" height="300" loading="lazy">
-    {% else %}
-      <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#9ca3af;">بدون تصویر</div>
-    {% endif %}
-    {% if (p.total_stock or 0) <= 0 %}
-      <span class="badge badge-out">ناموجود</span>
-    {% elif p.compare_at_price_rial and p.compare_at_price_rial > p.min_price_rial %}
-      {% set disc_pct = ((p.compare_at_price_rial - p.min_price_rial) * 100 // p.compare_at_price_rial) %}
-      <span class="badge badge-offer">{{ disc_pct | fa_digits }}٪ تخفیف</span>
-    {% endif %}
-  </a>
+  <div class="product-thumb-wrap">
+    <a href="{{ url_for('shop.product_detail', slug=p.slug) }}" class="product-thumb">
+      {% if p.cover_thumb or p.cover_image %}
+        <img src="{{ url_for('shop.serve_media', filename=p.cover_thumb or p.cover_image) }}"
+             alt="{{ p.cover_alt or p.title }}"
+             width="400" height="300" loading="lazy">
+      {% else %}
+        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#9ca3af;">بدون تصویر</div>
+      {% endif %}
+      {% if (p.total_stock or 0) <= 0 %}
+        <span class="badge badge-out">ناموجود</span>
+      {% elif p.compare_at_price_rial and p.compare_at_price_rial > p.min_price_rial %}
+        {% set disc_pct = ((p.compare_at_price_rial - p.min_price_rial) * 100 // p.compare_at_price_rial) %}
+        <span class="badge badge-offer">{{ disc_pct | fa_digits }}٪ تخفیف</span>
+      {% endif %}
+    </a>
+  </div>
   <div class="product-body">
-    <div class="product-cat">{{ p.category_name }}</div>
+    <div class="product-cat-row">
+      <span class="product-cat">{{ p.category_name }}</span>
+      {% if (p.review_count or 0) > 0 %}
+        <span class="product-rating">★ {{ p.avg_rating | fa_digits }}</span>
+      {% endif %}
+    </div>
     <h3 class="product-title">
       <a href="{{ url_for('shop.product_detail', slug=p.slug) }}">{{ p.title }}</a>
     </h3>
-    {% if (p.review_count or 0) > 0 %}
-      <div class="product-rating">★ {{ p.avg_rating | fa_digits }} <span style="color:var(--text-muted)">({{ p.review_count | fa_digits }} نظر)</span></div>
-    {% endif %}
     <div class="product-price-row">
       {% if (p.total_stock or 0) <= 0 %}
         <span class="price-current" style="color:var(--text-muted)">ناموجود</span>
