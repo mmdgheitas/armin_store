@@ -32,7 +32,7 @@ from app.utils.persian import (
 csrf = CSRFProtect()
 limiter = Limiter(key_func=get_remote_address, default_limits=["200/minute"])
 
-ASSET_VERSION = "20261119"
+ASSET_VERSION = "20261130"
 
 
 def _configure_logging(app: Flask) -> None:
