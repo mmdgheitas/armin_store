@@ -107,6 +107,16 @@ def test_payment_callback_idempotency_and_amount_mismatch(app):
     conn.close()
 
 
+def test_mock_gateway_rejects_non_numeric_transaction_ids(app):
+    from app.services.bitpay import BitpayGateway
+
+    gateway = BitpayGateway(api_key="", mode="mock")
+    invalid = gateway.verify(id_get="123456", trans_id="not-a-real-transaction")
+    assert invalid.success is False
+    valid = gateway.verify(id_get="123456", trans_id="12345678")
+    assert valid.success is True
+
+
 def test_coupon_and_shipping_calculations(app):
     db_path = app.config["DATABASE_PATH"]
     conn = create_connection(db_path)
