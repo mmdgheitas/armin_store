@@ -105,8 +105,8 @@ def retry(order_number: str):
     order = get_order_by_number(conn, order_number)
     if not order or not _can_view_order(dict(order)):
         abort(404)
-    if order["payment_status"] == "paid" or order["order_status"] not in {"pending_payment", "failed"}:
-        flash("برای این سفارش امکان پرداخت مجدد وجود ندارد.", "warning")
+    if order["payment_status"] != "pending" or order["order_status"] != "pending_payment":
+        flash("این سفارش در وضعیت قابل پرداخت مجدد نیست. برای جلوگیری از فروش بدون موجودی، سفارش ناموفق باید دوباره ثبت شود.", "warning")
         return redirect(url_for("payment.result", order_number=order_number))
     gateway = get_payment_gateway(conn, base_url=request.host_url.rstrip("/"))
     callback_url = url_for("payment.callback", _external=True)
