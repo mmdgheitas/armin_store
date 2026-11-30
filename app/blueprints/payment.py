@@ -105,6 +105,9 @@ def retry(order_number: str):
     order = get_order_by_number(conn, order_number)
     if not order or not _can_view_order(dict(order)):
         abort(404)
+    if order["payment_status"] == "paid" or order["order_status"] not in {"pending_payment", "failed"}:
+        flash("برای این سفارش امکان پرداخت مجدد وجود ندارد.", "warning")
+        return redirect(url_for("payment.result", order_number=order_number))
     gateway = get_payment_gateway(conn, base_url=request.host_url.rstrip("/"))
     callback_url = url_for("payment.callback", _external=True)
     ok, redirect_url, err = initiate_gateway_payment(
@@ -121,7 +124,12 @@ def retry(order_number: str):
 
 @payment_bp.route("/mock-gateway/<id_get>", methods=["GET", "POST"])
 def mock_gateway(id_get: str):
-    """Interactive simulator for Bitpay.ir when PAYMENT_MODE=mock."""
+    """Interactive simulator for Bitpay.ir in non-production mock mode only."""
+    from flask import current_app
+
+    if current_app.config.get("IS_PROD") or current_app.config.get("PAYMENT_MODE") != "mock":
+        abort(404)
+
     conn = get_db()
     pay_row = conn.execute(
         "SELECT * FROM payments WHERE id_get = ? ORDER BY id DESC LIMIT 1", (id_get,)
