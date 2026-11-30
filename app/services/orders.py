@@ -398,8 +398,14 @@ def process_payment_callback(
             raw_response=vres.raw_response,
         )
 
-    # Verify amount & factorId when returned by gateway
-    if vres.amount_rial and int(vres.amount_rial) != int(order["total_rial"]):
+    # Real gateways must return both the exact amount and the matching factor id.
+    # Only the local mock adapter is allowed to omit those fields.
+    is_mock_gateway = getattr(gateway, "mode", "") == "mock"
+    verified_amount = int(vres.amount_rial or 0)
+    if (
+        (not is_mock_gateway and verified_amount <= 0)
+        or (verified_amount > 0 and verified_amount != int(order["total_rial"]))
+    ):
         conn.execute(
             """
             UPDATE payments
@@ -409,7 +415,7 @@ def process_payment_callback(
             """,
             (
                 str(trans_id),
-                f"مغایرت مبلغ: درگاه={vres.amount_rial}، سفارش={order['total_rial']}",
+                f"مغایرت/عدم تایید مبلغ: درگاه={verified_amount}، سفارش={order['total_rial']}",
                 vres.raw_request,
                 vres.raw_response,
                 ts,
@@ -427,7 +433,10 @@ def process_payment_callback(
             keep_payment_status=True,
         )
 
-    if vres.factor_id and vres.factor_id != order["order_number"]:
+    if (
+        (not is_mock_gateway and not vres.factor_id)
+        or (vres.factor_id and vres.factor_id != order["order_number"])
+    ):
         return _mark_payment_failed(
             conn,
             order_id=int(order["id"]),
