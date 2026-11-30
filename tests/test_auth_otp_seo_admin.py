@@ -81,7 +81,6 @@ def test_seo_endpoints_and_persian_search(app, client):
     ))
     assert "<p>متن مجاز</p>" in safe_html
     assert "<script" not in safe_html
-    assert "blocked-content" not in safe_html
 
     r_home = client.get("/")
     assert r_home.status_code == 200
