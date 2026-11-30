@@ -524,14 +524,16 @@ def process_payment_callback(
             history_note = f"تایید پرداخت آنلاین (کد پیگیری: {trans_id})"
             if stock_issue or late_payment:
                 history_note += " — هشدار: بررسی فوری موجودی/وضعیت سفارش توسط مدیر لازم است."
+            final_order = get_order_by_id(conn, int(order["id"]))
             conn.execute(
                 """
                 INSERT INTO order_status_history (order_id, from_status, to_status, note, changed_by_user_id, created_at)
-                VALUES (?, ?, 'paid', ?, NULL, ?)
+                VALUES (?, ?, ?, ?, NULL, ?)
                 """,
                 (
                     order["id"],
                     order["order_status"],
+                    final_order["order_status"] if final_order else order["order_status"],
                     history_note,
                     ts,
                 ),
@@ -556,7 +558,11 @@ def process_payment_callback(
                 recipient=order["customer_mobile"],
                 event_type="order_paid_customer",
                 params={"ORDER": order["order_number"], "NAME": order["customer_name"][:25]},
-                fallback_text=f"سفارش {order['order_number']} با موفقیت ثبت و پرداخت شد. فروشگاه آرمین",
+                fallback_text=(
+                    f"پرداخت سفارش {order['order_number']} دریافت شد و در حال بررسی وضعیت سفارش هستیم. پشتیبانی با شما تماس می‌گیرد."
+                    if stock_issue or late_payment
+                    else f"سفارش {order['order_number']} با موفقیت ثبت و پرداخت شد. فروشگاه آرمین"
+                ),
             )
             send_admin_alert_sms(
                 conn,
