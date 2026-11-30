@@ -2,10 +2,37 @@ from __future__ import annotations
 
 import datetime as dt
 
+from app import create_app
+from app.config import TestingConfig
 from app.db import create_connection
 from app.services.otp import request_otp, verify_otp
 from app.utils.persian import normalize_iran_mobile, normalize_persian
 from tests.conftest import extract_csrf
+
+
+def test_production_rejects_unsafe_mock_configuration(tmp_path):
+    class UnsafeProductionConfig(TestingConfig):
+        IS_PROD = True
+        SECRET_KEY = "production-secret"
+        OTP_SECRET = "production-otp-secret"
+        PAYMENT_MODE = "mock"
+        SMS_MODE = "production"
+        RATELIMIT_STORAGE_URI = "redis://localhost:6379/2"
+        BASE_URL = "https://shop.example.com"
+        DATABASE_PATH = str(tmp_path / "production.db")
+        UPLOAD_FOLDER = str(tmp_path / "uploads")
+        LOG_FOLDER = str(tmp_path / "logs")
+
+    import pytest
+
+    with pytest.raises(RuntimeError, match="PAYMENT_MODE=production"):
+        create_app(UnsafeProductionConfig)
+
+
+def test_production_rejects_mock_gateway_route(app, client):
+    app.config["IS_PROD"] = True
+    response = client.get("/payment/mock-gateway/123456")
+    assert response.status_code == 404
 
 
 def test_persian_normalization_and_otp_rules(app):
