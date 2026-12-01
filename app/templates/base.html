@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1f7a5c">
+  <meta name="theme-color" content="#1e3d32">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{{ meta_title or site.default_meta_title or site.site_name }}</title>
   <meta name="description" content="{{ meta_description or site.default_meta_description }}">
@@ -31,7 +31,9 @@
   {% if site.site_favicon_path %}
   <link rel="icon" href="{{ url_for('shop.serve_media', filename=site.site_favicon_path) }}">
   {% endif %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css', v=asset_v) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ed-1.css', v=asset_v) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ed-2.css', v=asset_v) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ed-3.css', v=asset_v) }}">
 
   {% if json_ld %}
     {% for block in json_ld %}
@@ -43,65 +45,65 @@
   <div class="top-bar">
     <div class="marquee-wrap" aria-label="اعلان‌های فروشگاه">
       <div class="marquee-track">
-        <span>✨ {{ site.site_tagline }}</span>
-        <span>🌾 برنج اصیل کشت اول شمال با ضمانت عطر و پخت</span>
-        <span>🌺 زعفران سرگل قائنات و ادویه‌جات تازه آسیاب</span>
-        <span>📞 پشتیبانی: <a href="tel:{{ site.contact_phone }}">{{ site.contact_phone | fa_digits }}</a> ({{ site.support_hours }})</span>
-        <span aria-hidden="true">✨ {{ site.site_tagline }}</span>
-        <span aria-hidden="true">🌾 برنج اصیل کشت اول شمال با ضمانت عطر و پخت</span>
-        <span aria-hidden="true">🌺 زعفران سرگل قائنات و ادویه‌جات تازه آسیاب</span>
+        <span>{{ site.site_tagline }}</span>
+        <span>برنج اصیل کشت اول شمال با ضمانت عطر و پخت</span>
+        <span>زعفران سرگل قائنات و ادویه‌جات تازه آسیاب</span>
+        <span>پشتیبانی: <a href="tel:{{ site.contact_phone }}">{{ site.contact_phone | fa_digits }}</a> ({{ site.support_hours }})</span>
+        <span aria-hidden="true">{{ site.site_tagline }}</span>
+        <span aria-hidden="true">برنج اصیل کشت اول شمال با ضمانت عطر و پخت</span>
+        <span aria-hidden="true">زعفران سرگل قائنات و ادویه‌جات تازه آسیاب</span>
       </div>
     </div>
   </div>
 
   <header class="site-header">
     <div class="container">
-      <div class="header-glass-shell">
-        <div class="header-main">
-          <a href="{{ url_for('shop.home') }}" class="brand-logo">
-            {% if site.site_logo_path %}
-            <img src="{{ url_for('shop.serve_media', filename=site.site_logo_path) }}" alt="{{ site.site_name }}" width="42" height="42">
-            {% else %}
-            <span class="brand-mark" aria-hidden="true">🌾</span>
-            {% endif %}
-            <span>{{ site.site_name }}</span>
-          </a>
+      <div class="header-inner">
+        <a href="{{ url_for('shop.home') }}" class="brand-logo">
+          {% if site.site_logo_path %}
+          <img src="{{ url_for('shop.serve_media', filename=site.site_logo_path) }}" alt="{{ site.site_name }}" width="36" height="36">
+          {% else %}
+          <span class="brand-mark" aria-hidden="true">آ</span>
+          {% endif %}
+          <span>{{ site.site_name }}</span>
+        </a>
 
-          <div class="header-search">
-            <form action="{{ url_for('shop.search') }}" method="get" role="search">
-              <input type="search" name="q" value="{{ q|default('') }}" placeholder="جستجوی برنج، حبوبات، ادویه، چای یا کد کالا..." aria-label="جستجو در محصولات">
-              <button type="submit">جستجو</button>
-            </form>
-          </div>
-
-          <div class="header-actions">
-            {% if current_user %}
-              <a href="{{ url_for('account.dashboard') }}" class="btn btn-outline btn-sm">حساب من ({{ current_user.full_name or current_user.mobile }})</a>
-              {% if current_user.role in ['super_admin', 'manager', 'order_operator', 'content_editor'] %}
-              <a href="{{ admin_prefix }}/" class="btn btn-outline btn-sm">پنل مدیریت</a>
-              {% endif %}
-            {% else %}
-              <a href="{{ url_for('auth.login') }}" class="btn btn-outline btn-sm">ورود / ثبت‌نام</a>
-            {% endif %}
-            <a href="{{ url_for('cart.view_cart') }}" class="btn cart-btn btn-sm" aria-label="سبد خرید">
-              <span>سبد خرید</span>
-              <span class="cart-badge" id="header-cart-badge">{{ cart_count | fa_digits }}</span>
-            </a>
-          </div>
+        <div class="header-search">
+          <form action="{{ url_for('shop.search') }}" method="get" role="search">
+            <input type="search" name="q" value="{{ q|default('') }}" placeholder="جستجوی برنج، حبوبات، ادویه، چای..." aria-label="جستجو در محصولات">
+            <button type="submit">جستجو</button>
+          </form>
         </div>
 
-        <nav class="main-nav" aria-label="منوی دسته‌بندی‌ها">
-          <ul class="main-nav-list">
-            <li><a href="{{ url_for('shop.home') }}">صفحه اصلی</a></li>
-            <li><a href="{{ url_for('shop.products_list') }}">همه محصولات</a></li>
-            {% for cat in nav_categories if not cat.parent_id %}
-            <li><a href="{{ url_for('shop.category_view', slug=cat.slug) }}">{{ cat.name }}</a></li>
-            {% endfor %}
-            <li><a href="{{ url_for('shop.products_list', offers=1) }}" class="nav-pill-offer">✨ پیشنهادهای ویژه</a></li>
-          </ul>
-        </nav>
+        <div class="header-actions">
+          {% if current_user %}
+            <a href="{{ url_for('account.dashboard') }}" class="btn btn-outline btn-sm">حساب من</a>
+            {% if current_user.role in ['super_admin', 'manager', 'order_operator', 'content_editor'] %}
+            <a href="{{ admin_prefix }}/" class="btn btn-ghost btn-sm">مدیریت</a>
+            {% endif %}
+          {% else %}
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline btn-sm">ورود / ثبت‌نام</a>
+          {% endif %}
+          <a href="{{ url_for('cart.view_cart') }}" class="btn cart-btn btn-sm" aria-label="سبد خرید">
+            <span>سبد</span>
+            <span class="cart-badge" id="header-cart-badge">{{ cart_count | fa_digits }}</span>
+          </a>
+        </div>
       </div>
     </div>
+
+    <nav class="main-nav" aria-label="منوی دسته‌بندی‌ها">
+      <div class="container">
+        <ul class="main-nav-list">
+          <li><a href="{{ url_for('shop.home') }}">صفحه اصلی</a></li>
+          <li><a href="{{ url_for('shop.products_list') }}">همه محصولات</a></li>
+          {% for cat in nav_categories if not cat.parent_id %}
+          <li><a href="{{ url_for('shop.category_view', slug=cat.slug) }}">{{ cat.name }}</a></li>
+          {% endfor %}
+          <li><a href="{{ url_for('shop.products_list', offers=1) }}" class="nav-pill-offer">پیشنهادهای ویژه</a></li>
+        </ul>
+      </div>
+    </nav>
   </header>
 
   <main class="main-content">
@@ -125,8 +127,8 @@
       <div class="footer-grid">
         <div>
           <h3>{{ site.site_name }}</h3>
-          <p style="font-size:0.9rem;color:#d1d5db;">{{ site.site_tagline }}</p>
-          <p style="font-size:0.86rem;color:#9ca3af;">نشانی: {{ site.contact_address }}<br>تلفن: {{ site.contact_phone | fa_digits }}<br>ایمیل: {{ site.contact_email }}</p>
+          <p>{{ site.site_tagline }}</p>
+          <p>نشانی: {{ site.contact_address }}<br>تلفن: {{ site.contact_phone | fa_digits }}<br>ایمیل: {{ site.contact_email }}</p>
         </div>
         <div>
           <h3>دسترسی سریع</h3>
@@ -138,31 +140,31 @@
           </ul>
         </div>
         <div>
-          <h3>خبرنامه پیامکی تخفیف‌ها</h3>
-          <p style="font-size:0.84rem;color:#d1d5db;">از جشنواره‌ها و موجود شدن محصولات تازه باخبر شوید.</p>
+          <h3>خبرنامه پیامکی</h3>
+          <p>از جشنواره‌ها و موجود شدن محصولات تازه باخبر شوید.</p>
           <form action="{{ url_for('shop.subscribe_newsletter') }}" method="post">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="form-group" style="margin-bottom:8px;">
-              <input type="tel" name="mobile" class="form-control" placeholder="شماره موبایل (مثلاً ۰۹۱۲۳۴۵۶۷۸۹)" required dir="ltr">
+              <input type="tel" name="mobile" class="form-control" placeholder="شماره موبایل" required dir="ltr" style="background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.2);color:#fff;">
             </div>
-            <label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;margin-bottom:8px;color:#d1d5db;">
+            <label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;margin-bottom:10px;opacity:0.9;">
               <input type="checkbox" name="consent" value="1" required>
-              موافق دریافت پیامک اطلاع‌رسانی هستم
+              موافق دریافت پیامک هستم
             </label>
-            <button type="submit" class="btn btn-accent btn-sm">عضویت در خبرنامه</button>
+            <button type="submit" class="btn btn-accent btn-sm">عضویت</button>
           </form>
         </div>
         <div>
           <h3>اعتماد و پرداخت امن</h3>
-          {{ site.trust_badge_html | safe }}
-          <p style="font-size:0.82rem;color:#9ca3af;margin-top:10px;">تمامی پرداخت‌ها از طریق درگاه امن بانکی شاپرک انجام می‌شود.</p>
+          {{ site.trust_badge_html | sanitize_html }}
+          <p style="margin-top:10px;font-size:0.82rem;">تمامی پرداخت‌ها از طریق درگاه امن بانکی شاپرک انجام می‌شود.</p>
         </div>
       </div>
       <div class="footer-bottom">
         <span>© {{ site.site_name }} — تمامی حقوق محفوظ است.</span>
         <span>
           {% if site.instagram_url %}<a href="{{ site.instagram_url }}" target="_blank" rel="noopener">اینستاگرام</a>{% endif %}
-          {% if site.telegram_url %} | <a href="{{ site.telegram_url }}" target="_blank" rel="noopener">تلگرام</a>{% endif %}
+          {% if site.telegram_url %} · <a href="{{ site.telegram_url }}" target="_blank" rel="noopener">تلگرام</a>{% endif %}
         </span>
       </div>
     </div>

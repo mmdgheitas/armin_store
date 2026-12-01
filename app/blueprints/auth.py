@@ -82,7 +82,11 @@ def login():
             else:
                 conn.execute("UPDATE users SET mobile_verified = 1 WHERE id = ?", (user["id"],))
 
-            login_user_session(conn, user, is_admin_session=(user["role"] in ADMIN_ROLES))
+            if user["role"] in ADMIN_ROLES:
+                flash("ورود مدیران فقط از صفحه ورود مدیریت امکان‌پذیر است.", "danger")
+                return render_template("auth/login.html", next_url=next_url, active_tab="otp", prefill_mobile=mobile or "")
+
+            login_user_session(conn, user, is_admin_session=False)
             merge_guest_cart_into_user(conn, int(user["id"]))
             flash("خوش آمدید!", "success")
             return redirect(next_url)
@@ -98,7 +102,11 @@ def login():
             flash("حساب کاربری شما مسدود یا غیرفعال است.", "danger")
             return render_template("auth/login.html", next_url=next_url, active_tab="password")
 
-        login_user_session(conn, user, is_admin_session=(user["role"] in ADMIN_ROLES))
+        if user["role"] in ADMIN_ROLES:
+            flash("ورود مدیران فقط از صفحه ورود مدیریت امکان‌پذیر است.", "danger")
+            return render_template("auth/login.html", next_url=next_url, active_tab="password", prefill_email=email)
+
+        login_user_session(conn, user, is_admin_session=False)
         merge_guest_cart_into_user(conn, int(user["id"]))
         flash("ورود با موفقیت انجام شد.", "success")
         return redirect(next_url)

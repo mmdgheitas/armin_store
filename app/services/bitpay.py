@@ -204,12 +204,12 @@ class BitpayGateway(PaymentGateway):
         raw_req = _sanitize_payload(payload)
 
         if self.mode == "mock":
-            # In mock mode, verification succeeds for valid numeric ids unless trans_id == "FAIL"
-            if str(trans_id).upper() == "FAIL":
+            # Mock payments are deliberately deterministic and accept numeric identifiers only.
+            if not str(id_get).strip().isdigit() or not str(trans_id).strip().isdigit():
                 return GatewayVerifyResult(
                     success=False,
                     error_code="-4",
-                    error_message="پرداخت توسط کاربر لغو یا ناموفق بود.",
+                    error_message="شناسه تراکنش آزمایشی معتبر نیست.",
                     raw_request=raw_req,
                     raw_response='{"status": -4}',
                 )
@@ -294,6 +294,9 @@ def get_payment_gateway(conn, *, base_url: str = "") -> PaymentGateway:
 
     if cfg_mode == "mock":
         mode = "mock"
+    elif cfg_mode == "production":
+        # Explicit production configuration must override the database's development default.
+        mode = "production"
     elif cfg_mode == "test" or db_test_mode:
         mode = "test"
     else:

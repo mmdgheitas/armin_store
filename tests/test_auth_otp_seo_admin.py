@@ -2,10 +2,37 @@ from __future__ import annotations
 
 import datetime as dt
 
+from app import create_app
+from app.config import TestingConfig
 from app.db import create_connection
 from app.services.otp import request_otp, verify_otp
 from app.utils.persian import normalize_iran_mobile, normalize_persian
 from tests.conftest import extract_csrf
+
+
+def test_production_rejects_unsafe_mock_configuration(tmp_path):
+    class UnsafeProductionConfig(TestingConfig):
+        IS_PROD = True
+        SECRET_KEY = "prod-secret-" + ("a" * 40)
+        OTP_SECRET = "prod-otp-secret-" + ("b" * 40)
+        PAYMENT_MODE = "mock"
+        SMS_MODE = "production"
+        RATELIMIT_STORAGE_URI = "redis://localhost:6379/2"
+        BASE_URL = "https://shop.example.com"
+        DATABASE_PATH = str(tmp_path / "production.db")
+        UPLOAD_FOLDER = str(tmp_path / "uploads")
+        LOG_FOLDER = str(tmp_path / "logs")
+
+    import pytest
+
+    with pytest.raises(RuntimeError, match="PAYMENT_MODE=production"):
+        create_app(UnsafeProductionConfig)
+
+
+def test_production_rejects_mock_gateway_route(app, client):
+    app.config["IS_PROD"] = True
+    response = client.get("/payment/mock-gateway/123456")
+    assert response.status_code == 404
 
 
 def test_persian_normalization_and_otp_rules(app):
@@ -48,7 +75,13 @@ def test_persian_normalization_and_otp_rules(app):
     conn.close()
 
 
-def test_seo_endpoints_and_persian_search(client):
+def test_seo_endpoints_and_persian_search(app, client):
+    safe_html = str(app.jinja_env.filters["sanitize_html"](
+        "<p>متن مجاز</p><script>blocked-content</script>"
+    ))
+    assert "<p>متن مجاز</p>" in safe_html
+    assert "<script" not in safe_html
+
     r_home = client.get("/")
     assert r_home.status_code == 200
     assert 'dir="rtl"' in r_home.text
@@ -78,6 +111,22 @@ def test_admin_slug_redirect_rbac_and_end_to_end_checkout(app, client):
     r_unauth = client.get("/admin/", follow_redirects=False)
     assert r_unauth.status_code == 302
     assert "/admin/login" in r_unauth.headers["Location"]
+
+    # Admin accounts must not establish an admin session through customer login.
+    customer_login_page = client.get("/auth/login")
+    customer_csrf = extract_csrf(customer_login_page.data)
+    blocked_admin_login = client.post(
+        "/auth/login",
+        data={
+            "csrf_token": customer_csrf,
+            "auth_mode": "password",
+            "email": "admin@arminstore.ir",
+            "password": "ChangeMe123!@#",
+        },
+        follow_redirects=False,
+    )
+    assert blocked_admin_login.status_code == 200
+    assert "ورود مدیران فقط از صفحه ورود مدیریت" in blocked_admin_login.text
 
     # Login as super_admin
     r_login_page = client.get("/admin/login")

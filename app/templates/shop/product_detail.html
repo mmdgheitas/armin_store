@@ -145,7 +145,7 @@
 <section class="section-block card">
   <h2 class="section-title" style="margin-bottom:12px;">توضیحات و مشخصات محصول</h2>
   <div class="rich-content">
-    {{ product.description_html | safe }}
+    {{ product.description_html | sanitize_html }}
   </div>
 
   {% if product.specs %}

@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import json
 import logging
+
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from urllib.parse import unquote
 
 from flask import Flask, g, redirect, render_template, request
+from markupsafe import Markup
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_wtf.csrf import CSRFProtect
@@ -19,6 +21,7 @@ from app.repositories.settings import get_all_settings
 from app.services.auth import load_current_user
 from app.services.cart import build_cart_summary
 from app.utils.persian import (
+    sanitize_html,
     format_rial,
     format_toman,
     to_jalali,
@@ -29,7 +32,7 @@ from app.utils.persian import (
 csrf = CSRFProtect()
 limiter = Limiter(key_func=get_remote_address, default_limits=["200/minute"])
 
-ASSET_VERSION = "20261119"
+ASSET_VERSION = "20261201-editorial"
 
 
 def _configure_logging(app: Flask) -> None:
@@ -72,8 +75,49 @@ def create_app(config_class: type[Config] = Config) -> Flask:
     )
     app.config.from_object(config_class)
 
-    if app.config.get("IS_PROD") and not app.config.get("SECRET_KEY"):
-        raise RuntimeError("SECRET_KEY must be set in production environment.")
+    if app.config.get("IS_PROD"):
+        required_secrets = ("SECRET_KEY", "OTP_SECRET")
+        missing = [key for key in required_secrets if not app.config.get(key)]
+        if missing:
+            raise RuntimeError(
+                "Missing required production secrets: " + ", ".join(missing)
+            )
+        secret_values = {
+            key: str(app.config.get(key, "")).strip()
+            for key in required_secrets
+        }
+        weak_markers = ("change-this", "your-", "example", "dev-insecure", "password")
+        weak = [
+            key for key, value in secret_values.items()
+            if len(value) < 32 or any(marker in value.lower() for marker in weak_markers)
+        ]
+        if weak:
+            raise RuntimeError(
+                "Production secrets must be unique, random values of at least 32 characters: "
+                + ", ".join(weak)
+            )
+        if secret_values["SECRET_KEY"] == secret_values["OTP_SECRET"]:
+            raise RuntimeError("SECRET_KEY and OTP_SECRET must be different values.")
+        if app.config.get("PAYMENT_MODE", "mock").strip().lower() != "production":
+            raise RuntimeError(
+                "Production requires PAYMENT_MODE=production. Mock and test payment modes are forbidden."
+            )
+        if not app.config.get("BITPAY_API_KEY"):
+            raise RuntimeError("BITPAY_API_KEY must be configured in production.")
+        if app.config.get("SMS_MODE", "mock").strip().lower() != "production":
+            raise RuntimeError(
+                "Production requires SMS_MODE=production; mock SMS is forbidden."
+            )
+        if not app.config.get("SMSIR_API_KEY") or not app.config.get("SMSIR_LINE_NUMBER"):
+            raise RuntimeError(
+                "SMSIR_API_KEY and SMSIR_LINE_NUMBER must be configured in production."
+            )
+        if str(app.config.get("RATELIMIT_STORAGE_URI", "memory://")).startswith("memory://"):
+            raise RuntimeError(
+                "A shared rate-limit backend (for example Redis) is required in production."
+            )
+        if not str(app.config.get("BASE_URL", "")).startswith("https://"):
+            raise RuntimeError("BASE_URL must use HTTPS in production.")
 
     Path(app.config["UPLOAD_FOLDER"]).mkdir(parents=True, exist_ok=True)
     _configure_logging(app)
@@ -109,6 +153,7 @@ def create_app(config_class: type[Config] = Config) -> Flask:
     app.jinja_env.filters["jalali_date"] = to_jalali_date
     app.jinja_env.filters["fa_digits"] = to_persian_digits
     app.jinja_env.filters["to_json"] = lambda v: json.dumps(v, ensure_ascii=False)
+    app.jinja_env.filters["sanitize_html"] = lambda value: Markup(sanitize_html(value))
 
     @app.before_request
     def _before_request():

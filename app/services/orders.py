@@ -398,8 +398,14 @@ def process_payment_callback(
             raw_response=vres.raw_response,
         )
 
-    # Verify amount & factorId when returned by gateway
-    if vres.amount_rial and int(vres.amount_rial) != int(order["total_rial"]):
+    # Real gateways must return both the exact amount and the matching factor id.
+    # Only the local mock adapter is allowed to omit those fields.
+    is_mock_gateway = getattr(gateway, "mode", "") == "mock"
+    verified_amount = int(vres.amount_rial or 0)
+    if (
+        (not is_mock_gateway and verified_amount <= 0)
+        or (verified_amount > 0 and verified_amount != int(order["total_rial"]))
+    ):
         conn.execute(
             """
             UPDATE payments
@@ -409,7 +415,7 @@ def process_payment_callback(
             """,
             (
                 str(trans_id),
-                f"مغایرت مبلغ: درگاه={vres.amount_rial}، سفارش={order['total_rial']}",
+                f"مغایرت/عدم تایید مبلغ: درگاه={verified_amount}، سفارش={order['total_rial']}",
                 vres.raw_request,
                 vres.raw_response,
                 ts,
@@ -427,7 +433,10 @@ def process_payment_callback(
             keep_payment_status=True,
         )
 
-    if vres.factor_id and vres.factor_id != order["order_number"]:
+    if (
+        (not is_mock_gateway and not vres.factor_id)
+        or (vres.factor_id and vres.factor_id != order["order_number"])
+    ):
         return _mark_payment_failed(
             conn,
             order_id=int(order["id"]),
@@ -438,7 +447,75 @@ def process_payment_callback(
             raw_response=vres.raw_response,
         )
 
+    # A second valid invoice for an already-paid order is a real duplicate charge risk.
+    # Record it explicitly for manual refund instead of silently ignoring the callback.
+    if order["payment_status"] == "paid":
+        duplicate_note = (
+            f"هشدار پرداخت تکراری: تراکنش {trans_id} برای سفارش قبلاً پرداخت‌شده تایید شد؛ "
+            "استرداد مبلغ اضافه باید بررسی شود."
+        )
+        with transaction(conn, immediate=True):
+            conn.execute(
+                """
+                UPDATE payments
+                SET status = 'duplicate_paid', trans_id = ?, card_num = ?,
+                    raw_request = ?, raw_response = ?, verified_at = ?, updated_at = ?
+                WHERE id = ?
+                """,
+                (
+                    str(trans_id),
+                    vres.card_num,
+                    vres.raw_request,
+                    vres.raw_response,
+                    ts,
+                    ts,
+                    pay_row["id"],
+                ),
+            )
+            conn.execute(
+                """
+                UPDATE orders
+                SET admin_note = CASE
+                    WHEN COALESCE(admin_note, '') = '' THEN ?
+                    ELSE admin_note || char(10) || ?
+                END,
+                updated_at = ?
+                WHERE id = ?
+                """,
+                (duplicate_note, duplicate_note, ts, order["id"]),
+            )
+            conn.execute(
+                """
+                INSERT INTO order_status_history (order_id, from_status, to_status, note, changed_by_user_id, created_at)
+                VALUES (?, ?, ?, ?, NULL, ?)
+                """,
+                (order["id"], order["order_status"], order["order_status"], duplicate_note, ts),
+            )
+        try:
+            send_admin_alert_sms(
+                conn,
+                toggle_key="sms_event_new_order_admin",
+                template_setting_key="smsir_admin_order_template_id",
+                event_type="duplicate_successful_payment",
+                params={
+                    "ORDER": order["order_number"],
+                    "AMOUNT": str(int(order["total_rial"]) // 10),
+                },
+                fallback_text=(
+                    f"هشدار فوری: پرداخت تکراری سفارش {order['order_number']} تایید شد؛ "
+                    "استرداد مبلغ اضافه را بررسی کنید."
+                ),
+            )
+        except Exception as exc:
+            logger.warning("Duplicate payment alert SMS failed: %s", exc)
+        updated = get_order_by_id(conn, int(order["id"]))
+        return False, dict(updated) if updated else dict(order), (
+            "این سفارش قبلاً پرداخت شده بود؛ تراکنش اضافه ثبت و برای بررسی استرداد به مدیر اطلاع داده شد."
+        )
+
     just_marked_paid = False
+    stock_issue = False
+    late_payment = order["order_status"] not in {"pending_payment", "failed"}
     with transaction(conn, immediate=True):
         # Atomic guard against concurrent duplicate callbacks
         cur = conn.execute(
@@ -454,17 +531,52 @@ def process_payment_callback(
         )
         if cur.rowcount == 1:
             just_marked_paid = True
-            # If stock had been restocked earlier (e.g. edge case), re-reserve
             fresh = get_order_by_id(conn, int(order["id"]))
-            if fresh and fresh["stock_restocked"]:
-                items = conn.execute(
-                    "SELECT variant_id, quantity FROM order_items WHERE order_id = ?",
+
+            # A late callback must never silently revive a cancelled/refunded order.
+            # For failed orders, only re-reserve if every line is still available.
+            if fresh and fresh["stock_restocked"] and not late_payment:
+                stock_rows = conn.execute(
+                    """
+                    SELECT oi.variant_id, oi.quantity, v.stock_quantity
+                    FROM order_items oi
+                    LEFT JOIN product_variants v ON v.id = oi.variant_id
+                    WHERE oi.order_id = ?
+                    """,
                     (order["id"],),
                 ).fetchall()
-                reserve_order_stock(
-                    conn,
-                    order_id=int(order["id"]),
-                    lines=[(int(it["variant_id"]), int(it["quantity"])) for it in items],
+                stock_available = bool(stock_rows) and all(
+                    row["stock_quantity"] is not None
+                    and int(row["stock_quantity"]) >= int(row["quantity"])
+                    for row in stock_rows
+                )
+                if stock_available:
+                    reserve_order_stock(
+                        conn,
+                        order_id=int(order["id"]),
+                        lines=[(int(row["variant_id"]), int(row["quantity"])) for row in stock_rows],
+                    )
+                else:
+                    stock_issue = True
+
+            if stock_issue or late_payment:
+                review_note = (
+                    "نیازمند بررسی فوری: پرداخت آنلاین تایید شده اما موجودی برای رزرو مجدد کافی نیست."
+                    if stock_issue
+                    else "نیازمند بررسی فوری: پرداخت پس از تغییر وضعیت سفارش به "
+                    + ORDER_STATUS_LABELS.get(order["order_status"], order["order_status"])
+                    + " تایید شده است؛ وضعیت ارسال/استرداد باید دستی بررسی شود."
+                )
+                conn.execute(
+                    """
+                    UPDATE orders
+                    SET admin_note = CASE
+                        WHEN COALESCE(admin_note, '') = '' THEN ?
+                        ELSE admin_note || char(10) || ?
+                    END
+                    WHERE id = ?
+                    """,
+                    (review_note, review_note, order["id"]),
                 )
 
             conn.execute(
@@ -484,15 +596,20 @@ def process_payment_callback(
                     pay_row["id"],
                 ),
             )
+            history_note = f"تایید پرداخت آنلاین (کد پیگیری: {trans_id})"
+            if stock_issue or late_payment:
+                history_note += " — هشدار: بررسی فوری موجودی/وضعیت سفارش توسط مدیر لازم است."
+            final_order = get_order_by_id(conn, int(order["id"]))
             conn.execute(
                 """
                 INSERT INTO order_status_history (order_id, from_status, to_status, note, changed_by_user_id, created_at)
-                VALUES (?, ?, 'paid', ?, NULL, ?)
+                VALUES (?, ?, ?, ?, NULL, ?)
                 """,
                 (
                     order["id"],
                     order["order_status"],
-                    f"تایید پرداخت آنلاین (کد پیگیری: {trans_id})",
+                    final_order["order_status"] if final_order else order["order_status"],
+                    history_note,
                     ts,
                 ),
             )
@@ -516,18 +633,30 @@ def process_payment_callback(
                 recipient=order["customer_mobile"],
                 event_type="order_paid_customer",
                 params={"ORDER": order["order_number"], "NAME": order["customer_name"][:25]},
-                fallback_text=f"سفارش {order['order_number']} با موفقیت ثبت و پرداخت شد. فروشگاه آرمین",
+                fallback_text=(
+                    f"پرداخت سفارش {order['order_number']} دریافت شد و در حال بررسی وضعیت سفارش هستیم. پشتیبانی با شما تماس می‌گیرد."
+                    if stock_issue or late_payment
+                    else f"سفارش {order['order_number']} با موفقیت ثبت و پرداخت شد. فروشگاه آرمین"
+                ),
             )
             send_admin_alert_sms(
                 conn,
                 toggle_key="sms_event_new_order_admin",
                 template_setting_key="smsir_admin_order_template_id",
-                event_type="new_paid_order_admin",
+                event_type=(
+                    "paid_order_stock_or_status_review"
+                    if stock_issue or late_payment
+                    else "new_paid_order_admin"
+                ),
                 params={
                     "ORDER": order["order_number"],
                     "AMOUNT": str(int(order["total_rial"]) // 10),
                 },
-                fallback_text=f"سفارش جدید پرداخت شد: {order['order_number']} - مبلغ {format_toman(order['total_rial'])}",
+                fallback_text=(
+                    f"هشدار فوری: پرداخت سفارش {order['order_number']} تایید شد، اما بررسی دستی موجودی/وضعیت لازم است."
+                    if stock_issue or late_payment
+                    else f"سفارش جدید پرداخت شد: {order['order_number']} - مبلغ {format_toman(order['total_rial'])}"
+                ),
             )
         except Exception as exc:
             logger.warning("Order paid SMS dispatch failed: %s", exc)
