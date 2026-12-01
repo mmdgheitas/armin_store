@@ -31,7 +31,9 @@
   {% if site.site_favicon_path %}
   <link rel="icon" href="{{ url_for('shop.serve_media', filename=site.site_favicon_path) }}">
   {% endif %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css', v=asset_v) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ed-1.css', v=asset_v) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ed-2.css', v=asset_v) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ed-3.css', v=asset_v) }}">
 
   {% if json_ld %}
     {% for block in json_ld %}
