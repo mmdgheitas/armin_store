@@ -1,0 +1,142 @@
+/* ==========================================================================
+   Armin Store — Luxury Editorial Marketplace
+   Design system: Warm ivory · Deep botanical green · Muted sage · Copper accent
+   Typography: Vazirmatn · Strong hierarchy · Intentional whitespace
+   ========================================================================== */
+
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../fonts/Vazirmatn-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../fonts/Vazirmatn-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../fonts/Vazirmatn-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../fonts/Vazirmatn-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../fonts/Vazirmatn-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #f7f4ef;
+  --bg-soft: #faf8f4;
+  --surface: #ffffff;
+  --surface-elevated: #fffcf8;
+  --surface-muted: #f0ebe3;
+
+  --primary: #1e3d32;
+  --primary-mid: #2d5a4a;
+  --primary-soft: #e8f0ec;
+  --sage: #6b7f74;
+  --sage-soft: #e4ebe7;
+
+  --accent: #b56a45;
+  --accent-soft: #f5ebe4;
+  --accent-dark: #8f4f32;
+
+  --text: #1c1c1a;
+  --text-secondary: #4a4a45;
+  --text-muted: #7a7a72;
+  --text-inverse: #faf8f4;
+
+  --border: #e4ddd2;
+  --border-strong: #d0c8ba;
+
+  --danger: #b33a3a;
+  --danger-bg: #fdf2f2;
+  --success: #1e3d32;
+  --success-bg: #e8f0ec;
+  --warning: #9a6b2f;
+  --warning-bg: #f9f3e8;
+
+  --radius: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(28, 28, 26, 0.04);
+  --shadow: 0 2px 8px rgba(28, 28, 26, 0.06);
+  --shadow-md: 0 6px 20px rgba(28, 28, 26, 0.07);
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --container: 1180px;
+  --header-h: 72px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  direction: rtl;
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: "Vazirmatn", Tahoma, system-ui, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s var(--ease);
+}
+a:hover { color: var(--primary-mid); }
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.main-content {
+  flex: 1;
+  padding-bottom: 72px;
+}
+
+@import url("editorial-parts.css");
