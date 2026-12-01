@@ -1,1 +1,49 @@
-PLACEHOLDER
+<article class="product-card">
+  <div class="product-thumb-wrap">
+    <a href="{{ url_for('shop.product_detail', slug=p.slug) }}" class="product-thumb">
+      {% if p.cover_thumb or p.cover_image %}
+        <img src="{{ url_for('shop.serve_media', filename=p.cover_thumb or p.cover_image) }}"
+             alt="{{ p.cover_alt or p.title }}"
+             width="400" height="400" loading="lazy">
+      {% else %}
+        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:0.85rem;">بدون تصویر</div>
+      {% endif %}
+      {% if (p.total_stock or 0) <= 0 %}
+        <span class="badge badge-out">ناموجود</span>
+      {% elif p.compare_at_price_rial and p.compare_at_price_rial > p.min_price_rial %}
+        {% set disc_pct = ((p.compare_at_price_rial - p.min_price_rial) * 100 // p.compare_at_price_rial) %}
+        <span class="badge badge-offer">{{ disc_pct | fa_digits }}٪</span>
+      {% endif %}
+    </a>
+  </div>
+  <div class="product-body">
+    <div class="product-cat-row">
+      <span class="product-cat">{{ p.category_name }}</span>
+      {% if (p.review_count or 0) > 0 %}
+        <span class="product-rating">★ {{ p.avg_rating | fa_digits }}</span>
+      {% endif %}
+    </div>
+    <h3 class="product-title">
+      <a href="{{ url_for('shop.product_detail', slug=p.slug) }}">{{ p.title }}</a>
+    </h3>
+    <div class="product-price-row">
+      {% if (p.total_stock or 0) <= 0 %}
+        <span class="price-current" style="color:var(--text-muted)">ناموجود</span>
+      {% else %}
+        <div>
+          <span class="price-current">{{ p.min_price_rial | toman }}</span>
+          {% if p.compare_at_price_rial and p.compare_at_price_rial > p.min_price_rial %}
+            <span class="price-old">{{ p.compare_at_price_rial | toman }}</span>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+    <div class="product-card-actions">
+      {% if (p.total_stock or 0) > 0 and p.default_variant_id %}
+        <button type="button" class="btn btn-primary btn-sm" data-add-cart data-variant-id="{{ p.default_variant_id }}">افزودن به سبد</button>
+      {% else %}
+        <a href="{{ url_for('shop.product_detail', slug=p.slug) }}" class="btn btn-outline btn-sm">مشاهده جزئیات</a>
+      {% endif %}
+    </div>
+  </div>
+</article>
