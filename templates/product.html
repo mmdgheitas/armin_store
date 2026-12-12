@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% from "_macros.html" import product_card, stars %}
+
+{% block title %}{{ product.name }} — {{ site_name }}{% endblock %}
+{% block meta_description %}{{ product.short_desc or product.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumb">
+        <a href="{{ url_for('main.index') }}">خانه</a>
+        <span class="sep">/</span>
+        <a href="{{ url_for('main.products') }}">فروشگاه</a>
+        {% if product.category_slug %}
+            <span class="sep">/</span>
+            <a href="{{ url_for('main.products', category=product.category_slug) }}">{{ product.category_name }}</a>
+        {% endif %}
+        <span class="sep">/</span>
+        <span>{{ product.name }}</span>
+    </nav>
+
+    <div class="product-detail">
+        <div class="pd-gallery">
+            {% if product.discount_price %}
+                <span class="discount-badge">{{ to_fa(discount_percent(product)) }}٪ تخفیف</span>
+            {% endif %}
+            <img src="{{ url_for('static', filename='images/' + (product.image or 'products/headphones.jpg')) }}"
+                 alt="{{ product.name }}">
+        </div>
+
+        <div class="pd-info">
+            <h1>{{ product.name }}</h1>
+            <div class="pd-meta">
+                {{ stars(product.rating, product.rating_count) }}
+                <span>◉ {{ to_fa(product.views) }} بازدید</span>
+                {% if product.sku %}<span>کد: {{ product.sku }}</span>{% endif %}
+            </div>
+            <p class="pd-short">{{ product.short_desc }}</p>
+
+            <div class="pd-price-box">
+                {% if product.discount_price %}
+                    <div class="old">{{ format_price(product.price) }} ریال</div>
+                    <div class="new">{{ format_price(product.discount_price) }} <small>ریال</small>
+                        <span class="save">{{ format_price(product.price - product.discount_price) }} ریال سود شما</span>
+                    </div>
+                {% else %}
+                    <div class="new">{{ format_price(product.price) }} <small>ریال</small></div>
+                {% endif %}
+                <div style="margin-top:10px" class="pd-stock {{ 'out' if product.stock <= 0 else ('low' if product.stock <= 5 else 'ok') }}">
+                    {% if product.stock <= 0 %}
+                        ✕ فعلاً ناموجود
+                    {% elif product.stock <= 5 %}
+                        ⚠ تنها {{ to_fa(product.stock) }} عدد در انبار باقی مانده
+                    {% else %}
+                        ✓ موجود در انبار ({{ to_fa(product.stock) }} عدد)
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="pd-actions">
+                <div class="qty-picker">
+                    <button type="button" onclick="changeQty(1)" aria-label="افزایش">+</button>
+                    <input type="text" id="qty-input" value="{{ to_fa(1) }}" readonly aria-label="تعداد">
+                    <button type="button" onclick="changeQty(-1)" aria-label="کاهش">−</button>
+                </div>
+                <button class="btn btn-primary" id="add-to-cart-btn" data-add-cart="{{ product.id }}"
+                        {{ 'disabled' if product.stock <= 0 }} style="flex:1;min-width:200px">
+                    {{ 'ناموجود' if product.stock <= 0 else 'افزودن به سبد خرید' }}
+                </button>
+            </div>
+
+            <div class="pd-trust">
+                <div><span>⛟</span>ارسال سریع</div>
+                <div><span>✓</span>اصالت کالا</div>
+                <div><span>↺</span>۷ روز بازگشت</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- تب‌ها -->
+    <div class="pd-tabs">
+        <div class="tabs-nav" role="tablist">
+            <button class="active" data-tab="desc">توضیحات</button>
+            <button data-tab="specs">مشخصات فنی</button>
+            <button data-tab="comments">نظرات ({{ to_fa(comments|length) }})</button>
+        </div>
+
+        <div class="tab-panel active" id="tab-desc">
+            <div style="background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:26px">
+                <p style="line-height:2.1;color:var(--ink-2)">{{ product.description or product.short_desc }}</p>
+            </div>
+        </div>
+
+        <div class="tab-panel" id="tab-specs">
+            {% if specs %}
+            <table class="spec-table">
+                {% for s in specs %}
+                <tr><td>{{ s.spec_key }}</td><td>{{ s.spec_value }}</td></tr>
+                {% endfor %}
+            </table>
+            {% else %}
+            <p style="color:var(--muted)">مشخصات فنی برای این محصول ثبت نشده است.</p>
+            {% endif %}
+        </div>
+
+        <div class="tab-panel" id="tab-comments">
+            <div style="display:grid;grid-template-columns:1fr 380px;gap:26px" class="comments-layout">
+                <div>
+                    {% if comments %}
+                        {% for c in comments %}
+                        <div class="comment">
+                            <div class="comment-head">
+                                <div class="comment-avatar">{{ c.name[0] }}</div>
+                                <div>
+                                    <b>{{ c.name }}</b>
+                                    <div class="stars">
+                                        {% for i in range(1, 6) %}{% if i <= c.rating %}★{% else %}<span class="off">★</span>{% endif %}{% endfor %}
+                                    </div>
+                                </div>
+                                <time style="margin-inline-start:auto">{{ jalali_date(c.created_at) }}</time>
+                            </div>
+                            <p>{{ c.text }}</p>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state" style="padding:40px 20px">
+                            <div class="big">✎</div>
+                            <h3>هنوز نظری ثبت نشده</h3>
+                            <p>اولین نفری باشید که نظر می‌دهد.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-card" style="align-self:start">
+                    <h3>ثبت نظر شما</h3>
+                    <form method="post" action="{{ url_for('main.submit_comment', product_id=product.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <div class="field">
+                            <label>امتیاز شما</label>
+                            <div class="rating-input" id="rating-input">
+                                {% for i in range(1, 6) %}
+                                <button type="button" data-val="{{ i }}" style="background:none;border:none;font-size:26px;cursor:pointer;color:var(--line);padding:0 2px;transition:color .15s">★</button>
+                                {% endfor %}
+                                <input type="hidden" name="rating" id="rating-value" value="5">
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label>نام شما <span class="req">*</span></label>
+                            <input class="input" type="text" name="name" required
+                                   value="{{ current_user.username if current_user else '' }}">
+                        </div>
+                        <div class="field">
+                            <label>ایمیل (اختیاری)</label>
+                            <input class="input" type="email" name="email"
+                                   value="{{ current_user.email if current_user else '' }}">
+                        </div>
+                        <div class="field">
+                            <label>متن نظر <span class="req">*</span></label>
+                            <textarea class="input" name="text" required rows="4" placeholder="تجربه خود را بنویسید..."></textarea>
+                        </div>
+                        <button class="btn btn-primary btn-block" type="submit">ارسال نظر</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if related %}
+    <section class="section">
+        <div class="section-head">
+            <div><h2>محصولات مشابه</h2></div>
+        </div>
+        <div class="product-grid">
+            {% for p in related %}{{ product_card(p) }}{% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // تب‌ها
+    document.querySelectorAll(".tabs-nav button").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".tabs-nav button").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        });
+    });
+
+    // انتخاب تعداد
+    let qty = 1;
+    function changeQty(delta) {
+        qty = Math.max(1, Math.min(99, qty + delta));
+        const inp = document.getElementById("qty-input");
+        inp.value = toFaDigits(qty);
+        const btn = document.getElementById("add-to-cart-btn");
+        if (btn) btn.dataset.qty = qty;
+    }
+
+    // ستاره‌های امتیاز
+    const ratingBox = document.getElementById("rating-input");
+    if (ratingBox) {
+        const buttons = ratingBox.querySelectorAll("button");
+        const hidden = document.getElementById("rating-value");
+        function paint(val) {
+            buttons.forEach((b, i) => b.style.color = i < val ? "var(--amber)" : "var(--line)");
+        }
+        buttons.forEach(b => {
+            b.addEventListener("click", () => {
+                hidden.value = b.dataset.val;
+                paint(+b.dataset.val);
+            });
+            b.addEventListener("mouseenter", () => paint(+b.dataset.val));
+        });
+        ratingBox.addEventListener("mouseleave", () => paint(+hidden.value));
+        paint(5);
+    }
+
+    // دکمه افزودن با تعداد انتخابی
+    const atc = document.getElementById("add-to-cart-btn");
+    if (atc) atc.dataset.qty = 1;
+</script>
+{% endblock %}

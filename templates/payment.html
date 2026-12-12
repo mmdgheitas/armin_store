@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}پرداخت سفارش {{ order.order_number }} — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="gateway-page">
+        <div class="gateway-head">
+            <div class="g-logo">◈</div>
+            <h2 style="font-size:19px;font-weight:900">{{ gateway }}</h2>
+            <small>درگاه پرداخت اینترنتی — شبیه‌سازی‌شده برای تست</small>
+        </div>
+        <div class="gateway-body">
+            <div style="text-align:center;color:var(--muted);font-size:13.5px">
+                شماره سفارش: <b style="color:var(--ink)">{{ order.order_number }}</b>
+            </div>
+            <div class="gateway-amount">{{ format_price(order.total) }} <small>ریال</small></div>
+
+            <div class="gateway-note">
+                ⓘ این صفحه شبیه‌سازی درگاه بانکی است. در محیط عملیاتی، اطلاعات شما به درگاه واقعی
+                (مانند زرین‌پال / سامان) منتقل می‌شود و پس از تأیید، بازگشت به سایت انجام می‌گیرد.
+            </div>
+
+            <div style="background:var(--sand);border-radius:14px;padding:16px;margin-bottom:22px">
+                {% for item in items %}
+                <div style="display:flex;justify-content:space-between;font-size:13.5px;padding:4px 0">
+                    <span>{{ item.product_name|truncate(32) }} × {{ to_fa(item.quantity) }}</span>
+                    <span style="font-weight:700">{{ format_price(item.total) }}</span>
+                </div>
+                {% endfor %}
+                <div style="border-top:1px dashed var(--line);margin-top:10px;padding-top:10px;display:flex;justify-content:space-between;font-size:13.5px">
+                    <span>هزینه ارسال</span><span>{{ format_price(order.shipping_cost) }}</span>
+                </div>
+                {% if order.discount %}
+                <div style="display:flex;justify-content:space-between;font-size:13.5px;color:var(--success)">
+                    <span>تخفیف ({{ order.coupon_code }})</span><span>− {{ format_price(order.discount) }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <form method="post" action="{{ url_for('main.payment_pay', order_id=order.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="btn btn-primary btn-block" style="padding:15px">
+                    ✓ پرداخت مبلغ {{ format_price(order.total) }} ریال
+                </button>
+            </form>
+            <form method="post" action="{{ url_for('main.payment_cancel', order_id=order.id) }}" style="margin-top:10px">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="btn btn-outline btn-block">انصراف از پرداخت</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

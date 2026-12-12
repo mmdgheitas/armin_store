@@ -1,0 +1,125 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}{{ 'ویرایش محصول' if product else 'محصول جدید' }}{% endblock %}
+{% block page_title %}{{ 'ویرایش: ' + product.name if product else 'افزودن محصول جدید' }}{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="admin-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="panel">
+        <div class="panel-head"><h3>اطلاعات اصلی</h3></div>
+        <div class="panel-body">
+            <div class="form-grid-2">
+                <div class="field">
+                    <label>نام محصول <span class="req">*</span></label>
+                    <input class="input" name="name" required value="{{ product.name if product else '' }}">
+                </div>
+                <div class="field">
+                    <label>کد محصول (SKU)</label>
+                    <input class="input" name="sku" value="{{ product.sku or '' if product else '' }}"
+                           style="direction:ltr;text-align:right">
+                </div>
+            </div>
+            <div class="field">
+                <label>توضیح کوتاه</label>
+                <input class="input" name="short_desc" value="{{ product.short_desc or '' if product else '' }}"
+                       placeholder="یک جمله جذاب درباره این محصول">
+            </div>
+            <div class="field">
+                <label>توضیحات کامل</label>
+                <textarea class="input" name="description" rows="5">{{ product.description or '' if product else '' }}</textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head"><h3>قیمت و موجودی</h3></div>
+        <div class="panel-body">
+            <div class="form-grid-3">
+                <div class="field">
+                    <label>قیمت (ریال) <span class="req">*</span></label>
+                    <input class="input" name="price" required inputmode="numeric"
+                           value="{{ product.price if product else '' }}" style="direction:ltr;text-align:right">
+                </div>
+                <div class="field">
+                    <label>قیمت با تخفیف</label>
+                    <input class="input" name="discount_price" inputmode="numeric"
+                           value="{{ product.discount_price or '' if product else '' }}"
+                           style="direction:ltr;text-align:right">
+                    <div class="help-text">خالی بگذارید اگر تخفیف ندارد.</div>
+                </div>
+                <div class="field">
+                    <label>موجودی انبار</label>
+                    <input class="input" name="stock" inputmode="numeric"
+                           value="{{ product.stock if product else 0 }}" style="direction:ltr;text-align:right">
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="field">
+                    <label>دسته‌بندی</label>
+                    <select class="input" name="category_id">
+                        <option value="">بدون دسته‌بندی</option>
+                        {% for c in categories %}
+                        <option value="{{ c.id }}" {{ 'selected' if product and product.category_id == c.id }}>{{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label>تصویر محصول</label>
+                    <div class="file-drop">
+                        <input type="file" name="image" accept="image/*">
+                        <span class="fd-label">
+                            {{ 'برای تغییر کلیک کنید یا فایل را بکشید' if product else 'برای آپلود کلیک کنید یا فایل را بکشید' }}
+                        </span>
+                    </div>
+                    {% if product and product.image %}
+                    <img class="img-preview" src="{{ url_for('static', filename='images/' + product.image) }}" alt="">
+                    {% endif %}
+                </div>
+            </div>
+            <div class="switch-row" style="margin-top:6px">
+                <label class="switch">
+                    <input type="checkbox" name="is_active" value="1" {{ 'checked' if not product or product.is_active }}>
+                    نمایش در سایت
+                </label>
+                <label class="switch">
+                    <input type="checkbox" name="is_featured" value="1" {{ 'checked' if product and product.is_featured }}>
+                    محصول ویژه (نمایش در صفحه اصلی)
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">
+            <h3>مشخصات فنی</h3>
+            <button type="button" class="add-spec-btn" id="add-spec" style="padding:6px 16px">+ افزودن ردیف</button>
+        </div>
+        <div class="panel-body">
+            <div class="spec-rows" id="spec-rows">
+                {% if specs %}
+                    {% for s in specs %}
+                    <div class="spec-row">
+                        <input class="input" name="spec_key" value="{{ s.spec_key }}" placeholder="عنوان">
+                        <input class="input" name="spec_value" value="{{ s.spec_value }}" placeholder="مقدار">
+                        <button type="button" class="tbl-btn danger" onclick="this.parentElement.remove()">✕</button>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="spec-row">
+                        <input class="input" name="spec_key" placeholder="عنوان (مثلاً وزن)">
+                        <input class="input" name="spec_value" placeholder="مقدار (مثلاً ۲۵۰ گرم)">
+                        <button type="button" class="tbl-btn danger" onclick="this.parentElement.remove()">✕</button>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div style="display:flex;gap:12px">
+        <button class="btn btn-primary" type="submit">{{ 'ذخیره تغییرات' if product else 'افزودن محصول' }}</button>
+        <a href="{{ url_for('admin.products') }}" class="btn btn-outline">انصراف</a>
+    </div>
+</form>
+{% endblock %}

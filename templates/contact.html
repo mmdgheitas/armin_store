@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}تماس با ما — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width:960px">
+    <nav class="breadcrumb">
+        <a href="{{ url_for('main.index') }}">خانه</a><span class="sep">/</span><span>تماس با ما</span>
+    </nav>
+
+    <div class="section-head" style="margin-top:18px">
+        <div><h2>تماس با ما</h2><p>هر روز هفته پاسخگوی شما هستیم.</p></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:24px;padding-bottom:60px" class="contact-grid">
+        <div>
+            <div class="feature" style="margin-bottom:14px"><div class="f-icon">☎</div>
+                <div><b>تلفن پشتیبانی</b><span>{{ support_phone }}</span></div></div>
+            <div class="feature" style="margin-bottom:14px"><div class="f-icon">✉</div>
+                <div><b>ایمیل</b><span>{{ support_email }}</span></div></div>
+            <div class="feature"><div class="f-icon">◷</div>
+                <div><b>ساعات پاسخگویی</b><span>شنبه تا پنجشنبه، ۹ صبح تا ۱۸</span></div></div>
+        </div>
+
+        <div class="form-card">
+            <h3>پیام خود را بنویسید</h3>
+            <form onsubmit="event.preventDefault(); toast('پیام شما ثبت شد. به‌زودی پاسخ می‌دهیم.'); this.reset();">
+                <div class="form-row">
+                    <div class="field"><label>نام</label><input class="input" required></div>
+                    <div class="field"><label>ایمیل</label><input class="input" type="email" required style="direction:ltr;text-align:right"></div>
+                </div>
+                <div class="field"><label>موضوع</label><input class="input" required></div>
+                <div class="field"><label>متن پیام</label><textarea class="input" rows="5" required></textarea></div>
+                <button class="btn btn-primary btn-block" type="submit">ارسال پیام</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

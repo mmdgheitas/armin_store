@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_pill %}
+
+{% block title %}پیگیری سفارش {{ order.order_number }} — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width:900px">
+    <nav class="breadcrumb">
+        <a href="{{ url_for('main.index') }}">خانه</a>
+        <span class="sep">/</span><span>پیگیری سفارش</span>
+    </nav>
+
+    {% if order %}
+    <div class="section-head" style="margin-top:14px">
+        <div>
+            <h2>سفارش {{ order.order_number }}</h2>
+            <p>ثبت شده در {{ jalali_date(order.created_at) }}</p>
+        </div>
+        {{ status_pill(order.status, statuses) }}
+    </div>
+
+    <div class="form-card" style="margin-bottom:24px">
+        {% set steps = [
+            ('pending', 'ثبت سفارش', '✎'),
+            ('paid', 'پرداخت', '✓'),
+            ('processing', 'در حال آماده‌سازی', '⟳'),
+            ('shipped', 'ارسال شده', '⛟'),
+            ('delivered', 'تحویل داده شد', '⌂')
+        ] %}
+        {% set order_keys = ['pending', 'paid', 'processing', 'shipped', 'delivered'] %}
+        {% set cur = namespace(idx=0) %}
+        {% if order.status in order_keys %}{% set cur.idx = order_keys.index(order.status) %}{% endif %}
+        {% if order.status in ['cancelled', 'refunded'] %}{% set cur.idx = -1 %}{% endif %}
+        {% set current_idx = cur.idx %}
+
+        <div class="track-steps" id="track-steps" data-current="{{ current_idx }}">
+            <div class="track-progress" id="track-progress"></div>
+            {% for key, label, icon in steps %}
+            <div class="track-step {{ 'done' if current_idx >= loop.index0 else '' }} {{ 'current' if current_idx == loop.index0 }}">
+                <div class="ts-dot">{{ icon }}</div>
+                <span>{{ label }}</span>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if order.status in ['cancelled', 'refunded'] %}
+        <div class="flash flash-danger" style="margin-top:26px">
+            این سفارش {{ 'لغو شده' if order.status == 'cancelled' else 'مرجوع شده' }} است.
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="form-card" style="margin-bottom:24px">
+        <h3>اقلام سفارش</h3>
+        {% for item in items %}
+        <div style="display:flex;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)">
+            <img src="{{ url_for('static', filename='images/' + (item.product_image or 'products/headphones.jpg')) }}"
+                 alt="" style="width:56px;height:56px;border-radius:11px;object-fit:cover">
+            <div style="flex:1">
+                <b style="font-size:14.5px">{{ item.product_name }}</b>
+                <div style="font-size:12.5px;color:var(--muted)">{{ to_fa(item.quantity) }} عدد × {{ format_price(item.price) }} ریال</div>
+            </div>
+            <b style="font-size:14px">{{ format_price(item.total) }}</b>
+        </div>
+        {% endfor %}
+        <div style="display:flex;justify-content:space-between;margin-top:16px;font-weight:900;font-size:17px">
+            <span>مبلغ کل</span>
+            <span style="color:var(--teal-dark)">{{ format_price(order.total) }} ریال</span>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <h3>اطلاعات ارسال</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:14px" class="ship-grid">
+            <div><span style="color:var(--muted)">گیرنده:</span> {{ order.customer_name }}</div>
+            <div><span style="color:var(--muted)">موبایل:</span> {{ to_fa(order.customer_phone) }}</div>
+            <div><span style="color:var(--muted)">استان/شهر:</span> {{ order.province }} / {{ order.city }}</div>
+            <div><span style="color:var(--muted)">کد پستی:</span> {{ to_fa(order.postal_code or '—') }}</div>
+            <div style="grid-column:1/-1"><span style="color:var(--muted)">آدرس:</span> {{ order.address }}</div>
+        </div>
+    </div>
+    {% else %}
+    <div class="form-card" style="margin:30px 0">
+        <h3>پیگیری سفارش</h3>
+        <form method="get" onsubmit="location.href='/track/' + this.num.value.trim(); return false;"
+              style="display:flex;gap:10px;flex-wrap:wrap">
+            <input class="input" name="num" placeholder="شماره سفارش (مثلاً AR-100001)" required
+                   style="flex:1;min-width:220px;direction:ltr;text-align:right">
+            <button class="btn btn-primary" type="submit">پیگیری</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const stepsEl = document.getElementById("track-steps");
+    if (stepsEl) {
+        const cur = parseInt(stepsEl.dataset.current);
+        if (cur >= 0) {
+            const total = stepsEl.querySelectorAll(".track-step").length;
+            const pct = (cur / (total - 1)) * 100;
+            const prog = document.getElementById("track-progress");
+            prog.style.width = "calc(" + pct + "% - 0px)";
+        }
+        // AJAX polling وضعیت سفارش هر ۳۰ ثانیه
+        const orderNumber = "{{ order.order_number }}" || "";
+        setInterval(() => {
+            if (document.hidden) return;
+            fetch("/api/order-status/" + encodeURIComponent(orderNumber))
+                .then(r => r.json())
+                .then(d => { if (d.ok && d.status !== "{{ order.status }}") location.reload(); })
+                .catch(() => {});
+        }, 30000);
+    }
+</script>
+{% endblock %}

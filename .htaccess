@@ -1,0 +1,31 @@
+# فروشگاه آرمین‌استور — تنظیمات آپاچی برای cPanel
+# اگر از Passenger استفاده می‌کنید، این فایل به‌صورت خودکار ساخته می‌شود؛
+# در غیر این صورت برای اجرای مستقیم Flask روی آپاچی به کار می‌رود.
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ /app.py/$1 [QSA,L]
+</IfModule>
+
+# کش فایل‌های استاتیک
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+# فشرده‌سازی gzip
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json
+</IfModule>
+
+# امنیت: جلوگیری از دسترسی به فایل‌های حساس
+<FilesMatch "\.(db|sql|py|log|env)$">
+    Require all denied
+</FilesMatch>

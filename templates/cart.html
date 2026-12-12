@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}سبد خرید — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumb">
+        <a href="{{ url_for('main.index') }}">خانه</a>
+        <span class="sep">/</span><span>سبد خرید</span>
+    </nav>
+
+    <div class="section-head" style="margin-top:14px">
+        <div><h2>سبد خرید شما</h2>
+            <p>{{ to_fa(items|length) }} کالا در سبد</p></div>
+        <a href="{{ url_for('main.products') }}" class="more-link">ادامه خرید ←</a>
+    </div>
+
+    {% if items %}
+    <div class="cart-layout">
+        <div>
+            {% for item in items %}
+            <div class="cart-item" data-item="{{ item.id }}">
+                <img src="{{ url_for('static', filename='images/' + (item.image or 'products/headphones.jpg')) }}"
+                     alt="{{ item.name }}">
+                <div>
+                    <div class="ci-name"><a href="{{ url_for('main.product_detail', slug=item.slug) }}">{{ item.name }}</a></div>
+                    <div class="ci-price">
+                        {{ format_price(effective_price(item)) }} ریال
+                        {% if item.discount_price %}<span class="price-old" style="font-size:12px">{{ format_price(item.price) }}</span>{% endif %}
+                    </div>
+                </div>
+                <div class="ci-actions">
+                    <div class="qty-picker sm">
+                        <button type="button" class="qty-inc" data-id="{{ item.id }}" data-cur="{{ item.quantity }}">+</button>
+                        <input type="text" value="{{ to_fa(item.quantity) }}" readonly aria-label="تعداد">
+                        <button type="button" class="qty-dec" data-id="{{ item.id }}" data-cur="{{ item.quantity }}">−</button>
+                    </div>
+                    <button class="remove-btn" data-remove="{{ item.id }}" title="حذف" aria-label="حذف">✕</button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <aside class="summary-card">
+            <h3>خلاصه سفارش</h3>
+            <div class="summary-row"><span>جمع کالاها</span><span id="sum-subtotal">{{ format_price(subtotal) }} ریال</span></div>
+            <div class="summary-row"><span>هزینه ارسال</span><span>{{ format_price(shipping) }} ریال</span></div>
+            <div class="summary-row total"><span>مبلغ قابل پرداخت</span><span id="sum-total">{{ format_price(total) }} ریال</span></div>
+            <a href="{{ url_for('main.checkout') }}" class="btn btn-primary btn-block" style="margin-top:18px">ادامه و تسویه حساب</a>
+            <div style="margin-top:14px;font-size:12.5px;color:var(--muted);text-align:center">
+                🔒 پرداخت امن از طریق درگاه بانکی
+            </div>
+        </aside>
+    </div>
+    {% else %}
+    <div class="empty-state" style="margin-bottom:60px">
+        <div class="big">⛬</div>
+        <h3>سبد خرید شما خالی است</h3>
+        <p>محصولات مورد علاقه‌تان را به سبد اضافه کنید.</p>
+        <a href="{{ url_for('main.products') }}" class="btn btn-primary">مشاهده محصولات</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const shipping = {{ shipping }};
+    const csrf = window.APP.csrfToken;
+
+    function fmt(n) {
+        return toFaDigits(n.toLocaleString("en-US"));
+    }
+
+    function updateCart(action, itemId, qty) {
+        const body = new FormData();
+        body.append("item_id", itemId);
+        body.append("csrf_token", csrf);
+        if (qty !== undefined) body.append("quantity", qty);
+        fetch("/api/cart/" + action, { method: "POST", body })
+            .then(r => r.json())
+            .then(d => {
+                if (!d.ok) { toast(d.message || "خطا", "danger"); return; }
+                setCartBadge(d.count);
+                if (action === "remove") {
+                    document.querySelector(`.cart-item[data-item="${itemId}"]`).remove();
+                    if (d.count === 0) location.reload();
+                }
+                location.reload();
+            });
+    }
+
+    document.querySelectorAll(".qty-inc").forEach(b => b.addEventListener("click", () => {
+        updateCart("update", b.dataset.id, parseInt(b.dataset.cur) + 1);
+    }));
+    document.querySelectorAll(".qty-dec").forEach(b => b.addEventListener("click", () => {
+        const cur = parseInt(b.dataset.cur);
+        if (cur <= 1) { if (confirm("کالا از سبد حذف شود؟")) updateCart("remove", b.dataset.id); }
+        else updateCart("update", b.dataset.id, cur - 1);
+    }));
+    document.querySelectorAll("[data-remove]").forEach(b => b.addEventListener("click", () => {
+        if (confirm("این کالا از سبد خرید حذف شود؟")) updateCart("remove", b.dataset.remove);
+    }));
+</script>
+{% endblock %}

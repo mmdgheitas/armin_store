@@ -1,0 +1,102 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}بنرها{% endblock %}
+{% block page_title %}مدیریت بنرها{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 380px;gap:20px" class="cat-admin-grid">
+    <div class="panel">
+        <div class="panel-head"><h3>{{ to_fa(banners|length) }} بنر</h3></div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>پیش‌نمایش</th><th>عنوان</th><th>موقعیت</th><th>لینک</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+                <tbody>
+                    {% for b in banners %}
+                    <tr>
+                        <td>
+                            {% if b.image %}
+                            <img class="thumb" style="width:82px;border-radius:8px" src="{{ url_for('static', filename='images/' + b.image) }}" alt="">
+                            {% else %}<div class="thumb" style="display:grid;place-items:center;width:82px;color:var(--muted)">—</div>{% endif %}
+                        </td>
+                        <td><b>{{ b.title }}</b><div style="font-size:12px;color:var(--muted)">{{ b.subtitle or '' }}</div></td>
+                        <td><code style="font-size:12px">{{ b.position }}</code></td>
+                        <td style="font-size:12px;color:var(--muted);max-width:160px;overflow:hidden;text-overflow:ellipsis">
+                            {{ b.link or '—' }}</td>
+                        <td><span class="status-pill {{ 'st-paid' if b.is_active else 'st-cancelled' }}">{{ 'فعال' if b.is_active else 'غیرفعال' }}</span></td>
+                        <td>
+                            <div class="table-actions">
+                                <button class="tbl-btn" title="ویرایش"
+                                        onclick="const f=document.getElementById('edit-{{ b.id }}'); f.style.display = f.style.display === 'none' ? 'flex' : 'none'">✎</button>
+                                <form method="post" action="{{ url_for('admin.banner_delete', banner_id=b.id) }}"
+                                      data-confirm="این بنر حذف شود؟" style="display:inline">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <button class="tbl-btn danger" title="حذف">✕</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr id="edit-{{ b.id }}" style="display:none">
+                        <td colspan="6" style="background:var(--sand)">
+                            <form method="post" action="{{ url_for('admin.banner_edit', banner_id=b.id) }}"
+                                  enctype="multipart/form-data" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <div><label style="font-size:12px">عنوان</label>
+                                    <input class="input" name="title" value="{{ b.title }}" style="padding:7px 12px;width:170px"></div>
+                                <div><label style="font-size:12px">زیرعنوان</label>
+                                    <input class="input" name="subtitle" value="{{ b.subtitle or '' }}" style="padding:7px 12px;width:220px"></div>
+                                <div><label style="font-size:12px">لینک</label>
+                                    <input class="input" name="link" value="{{ b.link or '' }}" style="padding:7px 12px;width:180px;direction:ltr"></div>
+                                <div><label style="font-size:12px">موقعیت</label>
+                                    <select class="input" name="position" style="padding:7px 12px;width:110px">
+                                        <option value="hero" {{ 'selected' if b.position == 'hero' }}>hero</option>
+                                        <option value="promo" {{ 'selected' if b.position == 'promo' }}>promo</option>
+                                        <option value="side" {{ 'selected' if b.position == 'side' }}>side</option>
+                                    </select></div>
+                                <div><label style="font-size:12px">ترتیب</label>
+                                    <input class="input" name="sort_order" value="{{ b.sort_order }}" style="padding:7px 12px;width:70px"></div>
+                                <div><label style="font-size:12px">تصویر جدید</label>
+                                    <input class="input" type="file" name="image" accept="image/*" style="padding:5px;width:170px"></div>
+                                <label class="switch" style="padding-bottom:9px">
+                                    <input type="checkbox" name="is_active" value="1" {{ 'checked' if b.is_active }}> فعال
+                                </label>
+                                <button class="btn btn-primary btn-sm" type="submit">ذخیره</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel" style="align-self:start">
+        <div class="panel-head"><h3>بنر جدید</h3></div>
+        <div class="panel-body">
+            <form method="post" action="{{ url_for('admin.banner_new') }}" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="field"><label>عنوان <span class="req">*</span></label>
+                    <input class="input" name="title" required></div>
+                <div class="field"><label>زیرعنوان</label>
+                    <input class="input" name="subtitle"></div>
+                <div class="field"><label>لینک (مثلاً /products?category=digital)</label>
+                    <input class="input" name="link" style="direction:ltr;text-align:right"></div>
+                <div class="field"><label>موقعیت</label>
+                    <select class="input" name="position">
+                        <option value="hero">hero — اسلایدر اصلی</option>
+                        <option value="promo">promo — بنر تبلیغاتی وسط صفحه</option>
+                        <option value="side">side — کنار صفحه</option>
+                    </select></div>
+                <div class="field"><label>ترتیب</label>
+                    <input class="input" name="sort_order" value="0" inputmode="numeric"></div>
+                <div class="field"><label>تصویر</label>
+                    <div class="file-drop"><input type="file" name="image" accept="image/*"><span class="fd-label">انتخاب تصویر بنر</span></div>
+                </div>
+                <label class="switch" style="margin-bottom:16px">
+                    <input type="checkbox" name="is_active" value="1" checked> نمایش فعال
+                </label>
+                <button class="btn btn-primary btn-block btn-sm" type="submit">+ افزودن بنر</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

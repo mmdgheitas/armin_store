@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}پیگیری سفارش — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width:620px">
+    <nav class="breadcrumb">
+        <a href="{{ url_for('main.index') }}">خانه</a><span class="sep">/</span><span>پیگیری سفارش</span>
+    </nav>
+
+    <div class="form-card" style="margin:26px 0 60px">
+        <div style="text-align:center;margin-bottom:24px">
+            <div style="width:64px;height:64px;border-radius:20px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;font-size:28px;margin:0 auto 14px">⛟</div>
+            <h2 style="font-size:22px;font-weight:900">پیگیری سفارش</h2>
+            <p style="color:var(--muted);font-size:13.5px;margin-top:6px">
+                شماره سفارش خود را وارد کنید تا آخرین وضعیت را ببینید.
+            </p>
+        </div>
+
+        {% if error %}
+        <div class="flash flash-warning">{{ error }}</div>
+        {% endif %}
+
+        <form method="get" action="{{ url_for('main.track_search') }}">
+            <div class="field">
+                <label>شماره سفارش <span class="req">*</span></label>
+                <input class="input" name="number" required value="{{ number or '' }}"
+                       placeholder="مثلاً AR-100001" style="direction:ltr;text-align:right">
+            </div>
+            {% if error %}
+            <div class="field">
+                <label>شماره موبایل ثبت‌شده</label>
+                <input class="input" name="phone" required placeholder="۰۹۱۲۳۴۵۶۷۸۹"
+                       style="direction:ltr;text-align:right">
+            </div>
+            {% endif %}
+            <button class="btn btn-primary btn-block" type="submit">مشاهده وضعیت سفارش</button>
+        </form>
+
+        <div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--line);text-align:center;font-size:13px;color:var(--muted)">
+            اگر حساب کاربری دارید، <a href="{{ url_for('main.my_orders') }}" style="color:var(--teal);font-weight:700">لیست سفارش‌های خود</a> را ببینید.
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}محصولات{% endblock %}
+{% block page_title %}مدیریت محصولات{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <div class="panel-head">
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <h3>{{ to_fa(total) }} محصول</h3>
+            <form method="get" style="display:flex;gap:8px">
+                <input class="input" name="q" value="{{ search }}" placeholder="جستجوی محصول..."
+                       style="padding:8px 14px;width:220px">
+                <button class="btn btn-outline btn-sm" type="submit">جستجو</button>
+            </form>
+        </div>
+        <a href="{{ url_for('admin.product_new') }}" class="btn btn-primary btn-sm">+ محصول جدید</a>
+    </div>
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>تصویر</th><th>نام</th><th>دسته</th><th>قیمت</th>
+                    <th>موجودی</th><th>وضعیت</th><th>عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in products %}
+                <tr>
+                    <td>
+                        <img class="thumb" src="{{ url_for('static', filename='images/' + (p.image or 'products/headphones.jpg')) }}" alt="">
+                    </td>
+                    <td>
+                        <b>{{ p.name }}</b>
+                        {% if p.is_featured %}<span style="color:var(--amber);font-size:12px"> ★ ویژه</span>{% endif %}
+                    </td>
+                    <td style="color:var(--muted);font-size:12.5px">{{ p.category_name or '—' }}</td>
+                    <td style="white-space:nowrap">
+                        {% if p.discount_price %}
+                            <span style="text-decoration:line-through;color:var(--muted);font-size:12px">{{ format_price(p.price) }}</span><br>
+                            <b>{{ format_price(p.discount_price) }}</b>
+                        {% else %}
+                            <b>{{ format_price(p.price) }}</b>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span style="font-weight:700;color:{{ 'var(--danger)' if p.stock <= 5 else 'var(--success)' }}">
+                            {{ to_fa(p.stock) }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="status-pill {{ 'st-paid' if p.is_active else 'st-cancelled' }}">
+                            {{ 'فعال' if p.is_active else 'غیرفعال' }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="table-actions">
+                            <a href="{{ url_for('main.product_detail', slug=p.slug) }}" target="_blank" class="tbl-btn" title="مشاهده">↗</a>
+                            <a href="{{ url_for('admin.product_edit', product_id=p.id) }}" class="tbl-btn" title="ویرایش">✎</a>
+                            <form method="post" action="{{ url_for('admin.product_delete', product_id=p.id) }}"
+                                  data-confirm="این محصول حذف شود؟" style="display:inline">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <button class="tbl-btn danger" title="حذف">✕</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="empty-row">محصولی یافت نشد</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if total_pages > 1 %}
+    <div class="pagination">
+        {% for i in range(1, total_pages + 1) %}
+        <a href="{{ url_for('admin.products', page=i, q=search) }}" class="page-btn {{ 'active' if i == page }}">{{ to_fa(i) }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

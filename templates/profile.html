@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_pill %}
+
+{% block title %}حساب کاربری — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumb">
+        <a href="{{ url_for('main.index') }}">خانه</a>
+        <span class="sep">/</span><span>حساب کاربری</span>
+    </nav>
+
+    <div style="display:grid;grid-template-columns:320px 1fr;gap:26px;padding:20px 0 60px" class="profile-grid">
+        <aside class="form-card" style="align-self:start">
+            <div style="text-align:center;margin-bottom:18px">
+                <div class="comment-avatar" style="width:76px;height:76px;font-size:30px;margin:0 auto 12px">{{ user.username[0]|upper }}</div>
+                <h3 style="margin:0">{{ user.username }}</h3>
+                <p style="color:var(--muted);font-size:13px">{{ user.email }}</p>
+            </div>
+            <div class="summary-row"><span>عضو از</span><span>{{ jalali_date(user.created_at) }}</span></div>
+            <div class="summary-row"><span>تعداد سفارش</span><span>{{ to_fa(orders|length) }}</span></div>
+            {% if user.phone %}<div class="summary-row"><span>موبایل</span><span>{{ to_fa(user.phone) }}</span></div>{% endif %}
+            {% if user.role == 'admin' %}
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-amber btn-block" style="margin-top:14px">پنل مدیریت</a>
+            {% endif %}
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-outline btn-block" style="margin-top:10px">خروج از حساب</a>
+        </aside>
+
+        <div>
+            <div class="section-head" style="margin-top:0">
+                <div><h2>سفارش‌های اخیر</h2></div>
+                <a href="{{ url_for('main.my_orders') }}" class="more-link">همه سفارش‌ها ←</a>
+            </div>
+            {% if orders %}
+                {% for o in orders[:5] %}
+                <div class="order-card">
+                    <div class="order-head">
+                        <b>{{ o.order_number }}</b>
+                        {{ status_pill(o.status, {'pending':'در انتظار پرداخت','paid':'پرداخت شده','processing':'در حال پردازش','shipped':'ارسال شده','delivered':'تحویل شده','cancelled':'لغو شده','refunded':'مرجوعی'}) }}
+                    </div>
+                    <div class="order-meta">
+                        <span>{{ jalali_date(o.created_at) }}</span>
+                        <span>{{ format_price(o.total) }} ریال</span>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <div class="big">▤</div>
+                    <h3>سفارشی ثبت نشده</h3>
+                    <p>با اولین خرید، سفارش‌ها اینجا نمایش داده می‌شوند.</p>
+                    <a href="{{ url_for('main.products') }}" class="btn btn-primary">مشاهده محصولات</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

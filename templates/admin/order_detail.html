@@ -1,0 +1,88 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}سفارش {{ order.order_number }}{% endblock %}
+{% block page_title %}سفارش {{ order.order_number }}{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 340px;gap:20px" class="order-detail-grid">
+    <div>
+        <div class="panel">
+            <div class="panel-head">
+                <h3>اقلام سفارش</h3>
+                <span class="status-pill st-{{ order.status }}">{{ statuses.get(order.status, order.status) }}</span>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead><tr><th>تصویر</th><th>محصول</th><th>قیمت واحد</th><th>تعداد</th><th>جمع</th></tr></thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td><img class="thumb" src="{{ url_for('static', filename='images/' + (item.product_image or 'products/headphones.jpg')) }}" alt=""></td>
+                            <td>{{ item.product_name }}</td>
+                            <td>{{ format_price(item.price) }}</td>
+                            <td>{{ to_fa(item.quantity) }}</td>
+                            <td><b>{{ format_price(item.total) }}</b></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="panel-body" style="border-top:1px solid var(--line)">
+                <div class="summary-row"><span>جمع کالاها</span><span>{{ format_price(order.subtotal) }} ریال</span></div>
+                <div class="summary-row"><span>هزینه ارسال</span><span>{{ format_price(order.shipping_cost) }} ریال</span></div>
+                {% if order.discount %}
+                <div class="summary-row" style="color:var(--success)"><span>تخفیف ({{ order.coupon_code }})</span><span>− {{ format_price(order.discount) }} ریال</span></div>
+                {% endif %}
+                <div class="summary-row total"><span>مبلغ نهایی</span><span>{{ format_price(order.total) }} ریال</span></div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head"><h3>اطلاعات مشتری و ارسال</h3></div>
+            <div class="panel-body">
+                <div class="form-grid-2" style="font-size:13.5px;gap:14px">
+                    <div><span style="color:var(--muted)">نام گیرنده:</span><br><b>{{ order.customer_name }}</b></div>
+                    <div><span style="color:var(--muted)">موبایل:</span><br><b style="direction:ltr;display:inline-block">{{ to_fa(order.customer_phone) }}</b></div>
+                    <div><span style="color:var(--muted)">ایمیل:</span><br>{{ order.customer_email or '—' }}</div>
+                    <div><span style="color:var(--muted)">استان / شهر:</span><br>{{ order.province or '—' }} / {{ order.city or '—' }}</div>
+                    <div><span style="color:var(--muted)">کد پستی:</span><br>{{ to_fa(order.postal_code or '—') }}</div>
+                    <div><span style="color:var(--muted)">روش پرداخت:</span><br>{{ methods.get(order.payment_method, order.payment_method) }}</div>
+                    <div style="grid-column:1/-1"><span style="color:var(--muted)">آدرس:</span><br>{{ order.address or '—' }}</div>
+                    {% if order.notes %}<div style="grid-column:1/-1"><span style="color:var(--muted)">یادداشت مشتری:</span><br>{{ order.notes }}</div>{% endif %}
+                    {% if order.transaction_id %}<div style="grid-column:1/-1"><span style="color:var(--muted)">شناسه تراکنش:</span><br><code>{{ order.transaction_id }}</code></div>{% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <aside>
+        <div class="panel">
+            <div class="panel-head"><h3>تغییر وضعیت</h3></div>
+            <div class="panel-body">
+                <form method="post" action="{{ url_for('admin.order_status', order_id=order.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <div class="field">
+                        <select class="input" name="status">
+                            {% for key, label in statuses.items() %}
+                            <option value="{{ key }}" {{ 'selected' if order.status == key }}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button class="btn btn-primary btn-block btn-sm" type="submit">ذخیره وضعیت</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head"><h3>اطلاعات ثبت</h3></div>
+            <div class="panel-body">
+                <div class="summary-row"><span>تاریخ ثبت</span><span>{{ jalali_date(order.created_at) }}</span></div>
+                <div class="summary-row"><span>آخرین تغییر</span><span>{{ jalali_date(order.updated_at) }}</span></div>
+                <div class="summary-row"><span>شناسه</span><span>#{{ to_fa(order.id) }}</span></div>
+            </div>
+        </div>
+
+        <a href="{{ url_for('admin.orders') }}" class="btn btn-outline btn-block">← بازگشت به لیست</a>
+    </aside>
+</div>
+{% endblock %}

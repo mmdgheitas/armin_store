@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}ثبت‌نام — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="auth-page">
+        <div class="auth-card">
+            <a href="{{ url_for('main.index') }}" class="logo">
+                <span class="logo-mark">آ</span>
+                <span>{{ site_name }}</span>
+            </a>
+            <h2>ساخت حساب کاربری</h2>
+            <p class="sub">در کمتر از یک دقیقه عضو شوید و خرید را شروع کنید.</p>
+
+            <form method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="field">
+                    <label>نام کاربری <span class="req">*</span></label>
+                    <input class="input" type="text" name="username" required minlength="3" autofocus
+                           placeholder="حداقل ۳ کاراکتر">
+                </div>
+                <div class="field">
+                    <label>ایمیل <span class="req">*</span></label>
+                    <input class="input" type="email" name="email" required placeholder="you@email.com"
+                           style="direction:ltr;text-align:right">
+                </div>
+                <div class="field">
+                    <label>شماره موبایل</label>
+                    <input class="input" type="tel" name="phone" placeholder="۰۹۱۲۳۴۵۶۷۸۹"
+                           style="direction:ltr;text-align:right">
+                </div>
+                <div class="form-row">
+                    <div class="field">
+                        <label>رمز عبور <span class="req">*</span></label>
+                        <input class="input" type="password" name="password" required minlength="6" placeholder="حداقل ۶ کاراکتر">
+                    </div>
+                    <div class="field">
+                        <label>تکرار رمز <span class="req">*</span></label>
+                        <input class="input" type="password" name="confirm_password" required minlength="6" placeholder="••••••">
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-block" type="submit">ثبت‌نام</button>
+            </form>
+
+            <div class="auth-switch">
+                قبلاً ثبت‌نام کرده‌اید؟ <a href="{{ url_for('auth.login') }}">وارد شوید</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

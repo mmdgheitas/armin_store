@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_pill %}
+
+{% block title %}سفارش‌های من — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumb">
+        <a href="{{ url_for('main.index') }}">خانه</a>
+        <span class="sep">/</span><span>سفارش‌های من</span>
+    </nav>
+
+    <div class="section-head" style="margin-top:14px">
+        <div><h2>سفارش‌های من</h2><p>{{ to_fa(orders|length) }} سفارش ثبت شده</p></div>
+        <a href="{{ url_for('auth.profile') }}" class="more-link">پروفایل ←</a>
+    </div>
+
+    {% if orders %}
+        {% for o in orders %}
+        <div class="order-card reveal">
+            <div class="order-head">
+                <b>سفارش {{ o.order_number }}</b>
+                {{ status_pill(o.status, statuses) }}
+            </div>
+            <div class="order-meta" style="margin-bottom:14px">
+                <span>تاریخ: {{ jalali_date(o.created_at) }}</span>
+                <span>مبلغ: <b style="color:var(--teal-dark)">{{ format_price(o.total) }} ریال</b></span>
+                <span>روش پرداخت: {{ 'آنلاین' if o.payment_method == 'online' else 'در محل' }}</span>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <a href="{{ url_for('main.track_order', order_number=o.order_number) }}" class="btn btn-outline btn-sm">پیگیری</a>
+                {% if o.status == 'pending' and o.payment_method == 'online' %}
+                    <a href="{{ url_for('main.payment', order_id=o.id) }}" class="btn btn-primary btn-sm">پرداخت</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state" style="margin-bottom:60px">
+            <div class="big">▤</div>
+            <h3>هنوز سفارشی ثبت نکرده‌اید</h3>
+            <p>اولین خرید خود را انجام دهید.</p>
+            <a href="{{ url_for('main.products') }}" class="btn btn-primary">مشاهده محصولات</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

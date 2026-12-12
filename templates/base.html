@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{% block meta_description %}{{ site_tagline }}{% endblock %}">
+    <title>{% block title %}{{ site_name }}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
+    <script>
+        // جلوگیری از پرش تم در بارگذاری
+        (function () {
+            var t = localStorage.getItem('theme');
+            if (t) document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+    {% block head %}{% endblock %}
+</head>
+<body>
+<div class="topbar">
+    <div class="container">
+        <div>ارسال رایگان برای خریدهای بالای ۵٬۰۰۰٬۰۰۰ ریال</div>
+        <div class="tb-links">
+            <a href="{{ url_for('main.track_search') }}">پیگیری سفارش</a>
+            <a href="{{ url_for('main.contact') }}">تماس با ما</a>
+            <a href="{{ url_for('main.about') }}">درباره ما</a>
+        </div>
+    </div>
+</div>
+
+<header class="site-header" id="site-header">
+    <div class="container">
+        <div class="header-inner">
+            <a href="{{ url_for('main.index') }}" class="logo">
+                <span class="logo-mark">آ</span>
+                <span>{{ site_name }}<small>{{ site_tagline }}</small></span>
+            </a>
+
+            <div class="search-box">
+                <form action="{{ url_for('main.products') }}" method="get" role="search">
+                    <input type="search" name="q" id="search-input" autocomplete="off"
+                           placeholder="جستجو در {{ site_name }}...">
+                    <button type="submit" aria-label="جستجو">⌕</button>
+                </form>
+                <div class="search-suggestions" id="search-suggestions"></div>
+            </div>
+
+            <div class="header-actions">
+                <button class="icon-btn" id="theme-toggle" title="تغییر حالت روشن/تاریک" aria-label="تغییر تم">◐</button>
+                {% if current_user %}
+                    <a href="{{ url_for('auth.profile') }}" class="icon-btn" title="{{ current_user.username }}" aria-label="پروفایل">◉</a>
+                    {% if current_user.role == 'admin' %}
+                        <a href="{{ url_for('admin.dashboard') }}" class="icon-btn" title="پنل مدیریت" aria-label="پنل مدیریت">⚙</a>
+                    {% endif %}
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="icon-btn" title="ورود / ثبت‌نام" aria-label="ورود">◉</a>
+                {% endif %}
+                <a href="{{ url_for('main.cart') }}" class="icon-btn" title="سبد خرید" aria-label="سبد خرید" id="cart-link">
+                    ⛬
+                    <span class="cart-badge {% if cart_count %}show{% endif %}" id="cart-badge">{{ to_fa(cart_count) }}</span>
+                </a>
+                <button class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="منو">☰</button>
+            </div>
+        </div>
+        <div class="mobile-search">
+            <div class="search-box" style="max-width:none">
+                <form action="{{ url_for('main.products') }}" method="get" role="search">
+                    <input type="search" name="q" placeholder="جستجو...">
+                    <button type="submit" aria-label="جستجو">⌕</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <nav class="main-nav" id="main-nav">
+        <div class="container">
+            <a href="{{ url_for('main.index') }}" class="{{ 'active' if request.endpoint == 'main.index' }}">خانه</a>
+            <a href="{{ url_for('main.products') }}" class="{{ 'active' if request.endpoint == 'main.products' and not request.args.get('category') }}">فروشگاه</a>
+            {% for c in nav_categories %}
+                <a href="{{ url_for('main.products', category=c.slug) }}"
+                   class="{{ 'active' if request.args.get('category') == c.slug }}">{{ c.name }}</a>
+            {% endfor %}
+            <a href="{{ url_for('main.about') }}" class="{{ 'active' if request.endpoint == 'main.about' }}">درباره ما</a>
+            <a href="{{ url_for('main.contact') }}" class="{{ 'active' if request.endpoint == 'main.contact' }}">تماس</a>
+        </div>
+    </nav>
+</header>
+
+<main>
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div style="padding-top:18px">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+    </div>
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-about">
+                <div class="logo" style="color:#fff;margin-bottom:14px">
+                    <span class="logo-mark">آ</span>
+                    <span>{{ site_name }}<small style="color:#8ba298">{{ site_tagline }}</small></span>
+                </div>
+                <p>{{ site_name }} یک فروشگاه آنلاین مستقل است که با تمرکز روی تجربه خرید ساده، شفاف و سریع ساخته شده. همه کالاها با گارانتی اصالت و امکان بازگشت ۷ روزه ارائه می‌شوند.</p>
+            </div>
+            <div>
+                <h4>دسترسی سریع</h4>
+                <ul>
+                    <li><a href="{{ url_for('main.products') }}">همه محصولات</a></li>
+                    <li><a href="{{ url_for('main.my_orders') }}">سفارش‌های من</a></li>
+                    <li><a href="{{ url_for('main.cart') }}">سبد خرید</a></li>
+                    <li><a href="{{ url_for('main.terms') }}">قوانین و مقررات</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>دسته‌بندی‌ها</h4>
+                <ul>
+                    {% for c in nav_categories[:5] %}
+                        <li><a href="{{ url_for('main.products', category=c.slug) }}">{{ c.name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div>
+                <h4>پشتیبانی</h4>
+                <ul class="footer-contact">
+                    <li><span>☎</span> {{ support_phone }}</li>
+                    <li><span>✉</span> {{ support_email }}</li>
+                    <li><span>◷</span> شنبه تا پنجشنبه، ۹ تا ۱۸</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div>© {{ to_fa(1403) }} {{ site_name }} — تمام حقوق محفوظ است.</div>
+            <div class="pay-badges">
+                <span>پرداخت امن</span>
+                <span>درگاه بانکی</span>
+                <span>ضمانت بازگشت</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+<script>
+    window.APP = {
+        cartCountUrl: "{{ url_for('main.cart_count_api') }}",
+        searchUrl: "{{ url_for('main.search_suggestions') }}",
+        csrfToken: "{{ csrf_token }}"
+    };
+</script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

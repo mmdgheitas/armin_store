@@ -1,0 +1,51 @@
+{# ماکروهای مشترک قالب‌ها #}
+
+{% macro product_card(p, delay=0) %}
+<article class="product-card reveal {{ 'reveal-d1' if delay == 1 }}{{ 'reveal-d2' if delay == 2 }}{{ 'reveal-d3' if delay == 3 }}">
+    <div class="product-media">
+        {% if p.discount_price %}
+            <span class="discount-badge">{{ to_fa(discount_percent(p)) }}٪ تخفیف</span>
+        {% endif %}
+        {% if p.stock <= 0 %}
+            <span class="stock-badge">ناموجود</span>
+        {% elif p.stock <= 5 %}
+            <span class="stock-badge">{{ to_fa(p.stock) }} عدد باقی‌مانده</span>
+        {% endif %}
+        <a href="{{ url_for('main.product_detail', slug=p.slug) }}">
+            <img src="{{ url_for('static', filename='images/' + (p.image or 'products/headphones.jpg')) }}"
+                 alt="{{ p.name }}" loading="lazy">
+        </a>
+    </div>
+    <div class="product-body">
+        {% if p.category_name %}<div class="product-cat">{{ p.category_name }}</div>{% endif %}
+        <h3 class="product-name">
+            <a href="{{ url_for('main.product_detail', slug=p.slug) }}">{{ p.name }}</a>
+        </h3>
+        {{ stars(p.rating, p.rating_count) }}
+        <div class="price-row">
+            {% if p.discount_price %}
+                <span class="price-old">{{ format_price(p.price) }}</span>
+                <span class="price-new">{{ format_price(p.discount_price) }} <small>ریال</small></span>
+            {% else %}
+                <span class="price-new">{{ format_price(p.price) }} <small>ریال</small></span>
+            {% endif %}
+        </div>
+        <button class="add-cart-btn" data-add-cart="{{ p.id }}" {{ 'disabled' if p.stock <= 0 }}>
+            {{ 'ناموجود' if p.stock <= 0 else 'افزودن به سبد' }}
+        </button>
+    </div>
+</article>
+{% endmacro %}
+
+{% macro stars(rating, count=0) %}
+<div class="stars">
+    {% for i in range(1, 6) %}
+        {% if i <= rating|round(0, 'floor')|int %}★{% else %}<span class="off">★</span>{% endif %}
+    {% endfor %}
+    {% if count %}<span class="rc">({{ to_fa(count) }})</span>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro status_pill(status, statuses) %}
+<span class="status-pill st-{{ status }}">{{ statuses.get(status, status) }}</span>
+{% endmacro %}

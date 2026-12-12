@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}تسویه حساب — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumb">
+        <a href="{{ url_for('main.index') }}">خانه</a>
+        <span class="sep">/</span>
+        <a href="{{ url_for('main.cart') }}">سبد خرید</a>
+        <span class="sep">/</span><span>تسویه حساب</span>
+    </nav>
+
+    <div class="section-head" style="margin-top:14px">
+        <div><h2>تسویه حساب</h2><p>اطلاعات ارسال را تکمیل کنید.</p></div>
+    </div>
+
+    <form method="post" class="checkout-grid">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div>
+            <div class="form-card" style="margin-bottom:20px">
+                <h3>اطلاعات گیرنده</h3>
+                <div class="form-row">
+                    <div class="field">
+                        <label>نام و نام خانوادگی <span class="req">*</span></label>
+                        <input class="input" type="text" name="name" required value="{{ user.username }}">
+                    </div>
+                    <div class="field">
+                        <label>شماره موبایل <span class="req">*</span></label>
+                        <input class="input" type="tel" name="phone" required value="{{ user.phone or '' }}"
+                               placeholder="۰۹۱۲۳۴۵۶۷۸۹" style="direction:ltr;text-align:right">
+                    </div>
+                </div>
+                <div class="field">
+                    <label>ایمیل</label>
+                    <input class="input" type="email" name="email" value="{{ user.email }}" style="direction:ltr;text-align:right">
+                </div>
+                <div class="form-row">
+                    <div class="field">
+                        <label>استان <span class="req">*</span></label>
+                        <select class="input" name="province" required>
+                            <option value="">انتخاب کنید...</option>
+                            {% for prov in ['تهران','البرز','اصفهان','خراسان رضوی','فارس','آذربایجان شرقی','آذربایجان غربی','خوزستان','گیلان','مازندران','کرمان','قم','یزد','کرمانشاه','هرمزگان','سیستان و بلوچستان','همدان','مرکزی','گلستان','قزوین','سمنان','بوشهر','اردبیل','کردستان','لرستان','زنجان','چهارمحال و بختیاری','خراسان شمالی','خراسان جنوبی','ایلام','کهگیلویه و بویراحمد'] %}
+                            <option value="{{ prov }}">{{ prov }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>شهر <span class="req">*</span></label>
+                        <input class="input" type="text" name="city" required placeholder="نام شهر">
+                    </div>
+                </div>
+                <div class="field">
+                    <label>آدرس کامل پستی <span class="req">*</span></label>
+                    <textarea class="input" name="address" required rows="3" placeholder="خیابان، پلاک، واحد..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="field">
+                        <label>کد پستی</label>
+                        <input class="input" type="text" name="postal_code" inputmode="numeric" placeholder="۱۰ رقم" style="direction:ltr;text-align:right">
+                    </div>
+                    <div class="field">
+                        <label>توضیحات سفارش</label>
+                        <input class="input" type="text" name="notes" placeholder="اختیاری">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <h3>روش پرداخت</h3>
+                <div class="pay-methods">
+                    <label class="pay-method selected">
+                        <input type="radio" name="payment_method" value="online" checked>
+                        <div><b>پرداخت آنلاین</b><span>انتقال به درگاه بانکی امن</span></div>
+                    </label>
+                    <label class="pay-method">
+                        <input type="radio" name="payment_method" value="cod">
+                        <div><b>پرداخت در محل</b><span>پرداخت هنگام تحویل کالا</span></div>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <aside class="summary-card">
+            <h3>سفارش شما</h3>
+            {% for item in items %}
+            <div class="summary-row" style="align-items:flex-start">
+                <span style="display:flex;gap:10px;align-items:center">
+                    <img src="{{ url_for('static', filename='images/' + (item.image or 'products/headphones.jpg')) }}"
+                         alt="" style="width:38px;height:38px;border-radius:8px;object-fit:cover">
+                    <span style="font-size:13px">{{ item.name|truncate(28) }}<br>
+                        <small style="color:var(--muted)">{{ to_fa(item.quantity) }} عدد</small></span>
+                </span>
+                <span style="font-size:13px;white-space:nowrap">{{ format_price(effective_price(item) * item.quantity) }}</span>
+            </div>
+            {% endfor %}
+
+            <div style="height:1px;background:var(--line);margin:12px 0"></div>
+
+            <div class="field" style="margin-bottom:10px">
+                <label style="font-size:13px">کد تخفیف دارید؟</label>
+                <div class="coupon-row">
+                    <input class="input" type="text" name="coupon_code" placeholder="ARMIN10"
+                           style="padding:9px 13px;text-transform:uppercase">
+                </div>
+            </div>
+
+            <div class="summary-row"><span>جمع کالاها</span><span>{{ format_price(subtotal) }} ریال</span></div>
+            <div class="summary-row"><span>هزینه ارسال</span><span>{{ format_price(shipping) }} ریال</span></div>
+            <div class="summary-row total"><span>مبلغ قابل پرداخت</span><span>{{ format_price(total) }} ریال</span></div>
+
+            <button type="submit" class="btn btn-primary btn-block" style="margin-top:18px">
+                ثبت سفارش و پرداخت
+            </button>
+            <div style="margin-top:14px;font-size:12.5px;color:var(--muted);text-align:center">
+                با ثبت سفارش، <a href="{{ url_for('main.terms') }}" style="color:var(--teal)">قوانین</a> را می‌پذیرید.
+            </div>
+        </aside>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.querySelectorAll(".pay-method").forEach(el => {
+        el.addEventListener("click", () => {
+            document.querySelectorAll(".pay-method").forEach(x => x.classList.remove("selected"));
+            el.classList.add("selected");
+        });
+    });
+</script>
+{% endblock %}

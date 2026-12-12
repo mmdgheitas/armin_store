@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}ورود به حساب — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="auth-page">
+        <div class="auth-card">
+            <a href="{{ url_for('main.index') }}" class="logo">
+                <span class="logo-mark">آ</span>
+                <span>{{ site_name }}</span>
+            </a>
+            <h2>ورود به حساب</h2>
+            <p class="sub">برای ادامه خرید، وارد حساب کاربری خود شوید.</p>
+
+            <form method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="next" value="{{ next }}">
+                <div class="field">
+                    <label>نام کاربری یا ایمیل</label>
+                    <input class="input" type="text" name="identifier" required autofocus
+                           placeholder="username یا you@email.com">
+                </div>
+                <div class="field">
+                    <label>رمز عبور</label>
+                    <input class="input" type="password" name="password" required placeholder="••••••">
+                </div>
+                <button class="btn btn-primary btn-block" type="submit" style="margin-top:6px">ورود</button>
+            </form>
+
+            <div class="auth-switch">
+                حساب ندارید؟ <a href="{{ url_for('auth.register') }}">ثبت‌نام کنید</a>
+            </div>
+            <div style="margin-top:16px;padding:11px;background:var(--sand);border-radius:10px;font-size:12px;color:var(--muted);text-align:center">
+                نسخه دمو — ادمین: admin / admin123
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ===== پروژه آرمین‌استور =====
+.venv/
+venv/
+instance/*.db
+instance/*.db-wal
+instance/*.db-shm
+static/uploads/*
+!static/uploads/.gitkeep

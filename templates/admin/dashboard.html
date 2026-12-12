@@ -1,0 +1,245 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}داشبورد{% endblock %}
+{% block page_title %}داشبورد{% endblock %}
+
+{% block content %}
+<!-- کارت‌های آمار -->
+<div class="stat-grid">
+    <div class="stat-card c-teal">
+        <div class="sc-head"><div class="sc-label">فروش کل</div><div class="sc-icon">₨</div></div>
+        <div class="sc-value">{{ format_price(stats.total_revenue) }} <small>ریال</small></div>
+        <div class="sc-foot">امروز: {{ format_price(stats.today_revenue) }} ریال</div>
+    </div>
+    <div class="stat-card c-amber">
+        <div class="sc-head"><div class="sc-label">سفارش‌ها</div><div class="sc-icon">▤</div></div>
+        <div class="sc-value">{{ to_fa(stats.total_orders) }}</div>
+        <div class="sc-foot">امروز: {{ to_fa(stats.today_orders) }} سفارش</div>
+    </div>
+    <div class="stat-card c-info">
+        <div class="sc-head"><div class="sc-label">کاربران</div><div class="sc-icon">◉</div></div>
+        <div class="sc-value">{{ to_fa(stats.total_users) }}</div>
+        <div class="sc-foot">بازدید امروز: {{ to_fa(stats.today_views) }}</div>
+    </div>
+    <div class="stat-card c-danger">
+        <div class="sc-head"><div class="sc-label">در انتظار پرداخت</div><div class="sc-icon">◔</div></div>
+        <div class="sc-value">{{ to_fa(stats.pending_orders) }}</div>
+        <div class="sc-foot">نظرهای در انتظار تأیید: {{ to_fa(stats.pending_comments) }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="sc-head"><div class="sc-label">محصولات</div><div class="sc-icon">▧</div></div>
+        <div class="sc-value">{{ to_fa(stats.total_products) }}</div>
+        <div class="sc-foot">
+            {% if stats.low_stock %}<span style="color:var(--danger);font-weight:700">⚠ {{ to_fa(stats.low_stock) }} محصول موجودی کم</span>
+            {% else %}موجودی همه محصولات مناسب است{% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- نمودارها -->
+<div class="chart-grid">
+    <div class="panel">
+        <div class="panel-head">
+            <h3>روند فروش ۱۴ روز اخیر</h3>
+            <span style="font-size:12px;color:var(--muted)">مبلغ به میلیون ریال</span>
+        </div>
+        <div class="panel-body">
+            <div class="chart-box"><canvas id="salesChart"></canvas></div>
+        </div>
+    </div>
+    <div class="panel">
+        <div class="panel-head"><h3>وضعیت سفارش‌ها</h3></div>
+        <div class="panel-body">
+            <div class="chart-box"><canvas id="statusChart"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<div class="chart-grid" style="grid-template-columns:1fr 1fr">
+    <!-- پرفروش‌ترین‌ها -->
+    <div class="panel">
+        <div class="panel-head"><h3>پرفروش‌ترین محصولات</h3></div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>محصول</th><th>فروش</th><th>بازدید</th><th>موجودی</th></tr></thead>
+                <tbody>
+                    {% for p in top %}
+                    <tr>
+                        <td><b>{{ p.name }}</b></td>
+                        <td>{{ to_fa(p.sold) }} عدد</td>
+                        <td>{{ to_fa(p.views) }}</td>
+                        <td>
+                            <span style="color:{{ 'var(--danger)' if p.stock <= 5 else 'var(--success)' }};font-weight:700">
+                                {{ to_fa(p.stock) }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="empty-row">هنوز فروشی ثبت نشده</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- موجودی کم -->
+    <div class="panel">
+        <div class="panel-head"><h3>هشدار موجودی</h3>
+            <a href="{{ url_for('admin.products') }}" style="font-size:12.5px;color:var(--teal);font-weight:700">مدیریت محصولات</a></div>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>محصول</th><th>موجودی</th><th>اقدام</th></tr></thead>
+                <tbody>
+                    {% for p in low_stock %}
+                    <tr>
+                        <td>{{ p.name }}</td>
+                        <td><span style="color:var(--danger);font-weight:800">{{ to_fa(p.stock) }}</span></td>
+                        <td><a href="{{ url_for('admin.product_edit', product_id=p.id) }}" class="tbl-btn">✎</a></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" class="empty-row">همه محصولات موجودی کافی دارند ✓</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- سفارش‌های اخیر -->
+<div class="panel">
+    <div class="panel-head">
+        <h3>سفارش‌های اخیر</h3>
+        <a href="{{ url_for('admin.orders') }}" style="font-size:12.5px;color:var(--teal);font-weight:700">همه سفارش‌ها ←</a>
+    </div>
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr><th>شماره</th><th>مشتری</th><th>مبلغ</th><th>وضعیت</th><th>تاریخ</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for o in recent %}
+                <tr>
+                    <td><b>{{ o.order_number }}</b></td>
+                    <td>{{ o.customer_name }}</td>
+                    <td>{{ format_price(o.total) }}</td>
+                    <td><span class="status-pill st-{{ o.status }}">{{ statuses.get(o.status, o.status) }}</span></td>
+                    <td style="font-size:12.5px;color:var(--muted)">{{ jalali_date(o.created_at) }}</td>
+                    <td><a href="{{ url_for('admin.order_detail', order_id=o.id) }}" class="tbl-btn">›</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="empty-row">سفارشی ثبت نشده است</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chart.umd.js') }}"></script>
+<script>
+    const salesData = {{ sales|map(attribute='d')|list|tojson }};
+    const salesRevenue = {{ sales|map(attribute='revenue')|list|tojson }};
+    const statusLabels = {{ by_status|map(attribute='status')|list|tojson }};
+    const statusCounts = {{ by_status|map(attribute='c')|list|tojson }};
+
+    const statusFaMap = {
+        pending: "در انتظار پرداخت", paid: "پرداخت شده", processing: "در حال پردازش",
+        shipped: "ارسال شده", delivered: "تحویل شده", cancelled: "لغو شده", refunded: "مرجوعی"
+    };
+
+    const faDigits = n => String(n).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+
+    // تبدیل تاریخ میلادی به شمسی کوتاه برای محور
+    function shortJalali(iso) {
+        try {
+            const d = new Date(iso + "T00:00:00Z");
+            return new Intl.DateTimeFormat("fa-IR", { month: "2-digit", day: "2-digit" }).format(d);
+        } catch (e) { return iso; }
+    }
+
+    Chart.defaults.font.family = "Vazirmatn, Tahoma, sans-serif";
+    Chart.defaults.color = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim();
+
+    // نمودار فروش
+    const salesCtx = document.getElementById("salesChart");
+    if (salesCtx) {
+        const grad = salesCtx.getContext("2d").createLinearGradient(0, 0, 0, 300);
+        grad.addColorStop(0, "rgba(14,124,107,.28)");
+        grad.addColorStop(1, "rgba(14,124,107,0)");
+
+        new Chart(salesCtx, {
+            type: "line",
+            data: {
+                labels: salesData.map(shortJalali),
+                datasets: [{
+                    label: "فروش",
+                    data: salesRevenue.map(v => v / 1_000_000),
+                    borderColor: "#0e7c6b",
+                    backgroundColor: grad,
+                    borderWidth: 2.5,
+                    fill: true,
+                    tension: .38,
+                    pointRadius: 3,
+                    pointBackgroundColor: "#0e7c6b",
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        rtl: true,
+                        callbacks: {
+                            label: c => c.parsed.y.toFixed(1) + " میلیون ریال"
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: "rgba(128,140,135,.12)" },
+                        ticks: { callback: v => faDigits(v) }
+                    },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    }
+
+    // نمودار وضعیت
+    const statusCtx = document.getElementById("statusChart");
+    if (statusCtx) {
+        new Chart(statusCtx, {
+            type: "doughnut",
+            data: {
+                labels: statusLabels.map(s => statusFaMap[s] || s),
+                datasets: [{
+                    data: statusCounts,
+                    backgroundColor: ["#e8a33d", "#1e9e6a", "#3f7ec4", "#8b6cd4", "#0e7c6b", "#d64545", "#9a8f83"],
+                    borderWidth: 0,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "64%",
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        rtl: true,
+                        labels: { boxWidth: 11, boxHeight: 11, padding: 12, font: { size: 11.5 } }
+                    },
+                    tooltip: {
+                        rtl: true,
+                        callbacks: { label: c => c.label + ": " + faDigits(c.parsed) + " سفارش" }
+                    }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

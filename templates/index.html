@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% from "_macros.html" import product_card %}
+
+{% block title %}{{ site_name }} — {{ site_tagline }}{% endblock %}
+
+{% block content %}
+<!-- ======================== هیرو ======================== -->
+<section class="hero">
+    <div class="hero-pattern"></div>
+    <div class="container">
+        <div class="hero-copy">
+            <div class="hero-badge"><span class="dot"></span> ارسال رایگان بالای ۵ میلیون ریال</div>
+            <h1>خرید آنلاین، <span class="hl">ساده‌تر</span> از همیشه</h1>
+            <p class="lead">
+                از گجت‌های روز دنیا تا اکسسوری‌های دست‌ساز — همه با گارانتی اصالت،
+                بسته‌بندی ویژه و پشتیبانی واقعی تا درِ خانه شما.
+            </p>
+            <div class="hero-cta">
+                <a href="{{ url_for('main.products') }}" class="btn btn-amber">شروع خرید →</a>
+                <a href="#categories" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.25)">دسته‌بندی‌ها</a>
+            </div>
+            <div class="hero-stats">
+                <div class="stat"><b>{{ to_fa('۱۰۰۰+') }}</b><span>محصول متنوع</span></div>
+                <div class="stat"><b>{{ to_fa('۲۴/۷') }}</b><span>پشتیبانی آنلاین</span></div>
+                <div class="stat"><b>{{ to_fa('۷ روز') }}</b><span>ضمانت بازگشت</span></div>
+            </div>
+        </div>
+        <div class="hero-visual">
+            {% if hero_banners %}
+                {% for b in hero_banners[:3] %}
+                <div class="hero-slide {{ 'active' if loop.first }}">
+                    <img src="{{ url_for('static', filename='images/' + (b.image or 'banners/hero.svg')) }}" alt="{{ b.title }}">
+                    <div class="slide-caption">
+                        <b>{{ b.title }}</b>
+                        <span>{{ b.subtitle }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+                {% if hero_banners|length > 1 %}
+                <div class="hero-dots">
+                    {% for b in hero_banners[:3] %}<button class="{{ 'active' if loop.first }}" aria-label="اسلاید"></button>{% endfor %}
+                </div>
+                {% endif %}
+            {% else %}
+                <div class="hero-slide active">
+                    <img src="{{ url_for('static', filename='images/products/headphones.jpg') }}" alt="فروشگاه">
+                </div>
+            {% endif %}
+            <div class="hero-float-card fc-1">
+                <img src="{{ url_for('static', filename='images/products/smartwatch.jpg') }}" alt="">
+                <div>ساعت هوشمند<small>پرفروش‌ترین این هفته</small></div>
+            </div>
+            <div class="hero-float-card fc-2">
+                <img src="{{ url_for('static', filename='images/products/sneakers.jpg') }}" alt="">
+                <div>کفش رانینگ<small>۲۵٪ تخفیف ویژه</small></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ======================== دسته‌بندی‌ها ======================== -->
+<section class="section" id="categories">
+    <div class="container">
+        <div class="section-head reveal">
+            <div>
+                <h2>از کجا شروع کنیم؟</h2>
+                <p>دسته‌بندی‌ها را ببینید و سریع‌تر به آنچه می‌خواهید برسید.</p>
+            </div>
+            <a href="{{ url_for('main.products') }}" class="more-link">همه محصولات ←</a>
+        </div>
+        <div class="cat-grid">
+            {% for c in categories %}
+            <a href="{{ url_for('main.products', category=c.slug) }}" class="cat-card reveal {{ 'reveal-d1' if loop.index % 3 == 1 }}{{ 'reveal-d2' if loop.index % 3 == 2 }}">
+                <div class="cat-icon">{{ ['◈','◐','◇','◉','✿'][loop.index0 % 5] }}</div>
+                <b>{{ c.name }}</b>
+                <span>{{ c.description|truncate(38) if c.description else 'مشاهده محصولات' }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ======================== محصولات ویژه ======================== -->
+{% if featured %}
+<section class="section" style="padding-top:0">
+    <div class="container">
+        <div class="section-head reveal">
+            <div>
+                <h2>منتخب این هفته</h2>
+                <p>محصولاتی که مشتری‌های ما بیشتر از همه دوستشان داشتند.</p>
+            </div>
+            <a href="{{ url_for('main.products', sort='popular') }}" class="more-link">همه پرفروش‌ها ←</a>
+        </div>
+        <div class="product-grid">
+            {% for p in featured %}
+                {{ product_card(p, loop.index0 % 3) }}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ======================== بنر تبلیغاتی ======================== -->
+{% if promo_banners %}
+<section class="section" style="padding-top:0">
+    <div class="container">
+        <div class="promo-banner reveal">
+            <img class="bg" src="{{ url_for('static', filename='images/' + (promo_banners[0].image or 'banners/promo.svg')) }}" alt="">
+            <div>
+                <h3>{{ promo_banners[0].title }}</h3>
+                <p>{{ promo_banners[0].subtitle }}</p>
+                <a href="{{ promo_banners[0].link or url_for('main.products') }}" class="btn btn-amber">مشاهده مجموعه →</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ======================== تخفیف‌دارها ======================== -->
+{% if discounted %}
+<section class="section" style="padding-top:0">
+    <div class="container">
+        <div class="section-head reveal">
+            <div>
+                <h2>فرصت‌های تخفیف‌دار</h2>
+                <p>تا تمام نشده، از تخفیف‌های فعال استفاده کنید.</p>
+            </div>
+            <a href="{{ url_for('main.products', sort='cheapest') }}" class="more-link">همه تخفیف‌دارها ←</a>
+        </div>
+        <div class="product-grid">
+            {% for p in discounted %}
+                {{ product_card(p, loop.index0 % 3) }}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ======================== تازه‌ها ======================== -->
+{% if newest %}
+<section class="section" style="padding-top:0">
+    <div class="container">
+        <div class="section-head reveal">
+            <div>
+                <h2>تازه‌ رسیده‌ها</h2>
+                <p>جدیدترین محصولاتی که به فروشگاه اضافه شده‌اند.</p>
+            </div>
+            <a href="{{ url_for('main.products', sort='newest') }}" class="more-link">همه جدیدها ←</a>
+        </div>
+        <div class="product-grid">
+            {% for p in newest %}
+                {{ product_card(p, loop.index0 % 3) }}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ======================== ویژگی‌ها ======================== -->
+<section class="section" style="padding-top:0">
+    <div class="container">
+        <div class="features">
+            <div class="feature reveal">
+                <div class="f-icon">⛟</div>
+                <div><b>ارسال سریع و مطمئن</b><span>ارسال به سراسر کشور با بسته‌بندی ویژه و کد رهگیری</span></div>
+            </div>
+            <div class="feature reveal reveal-d1">
+                <div class="f-icon">✓</div>
+                <div><b>گارانتی اصالت کالا</b><span>همه محصولات با ضمانت اصالت و کیفیت عرضه می‌شوند</span></div>
+            </div>
+            <div class="feature reveal reveal-d2">
+                <div class="f-icon">↺</div>
+                <div><b>۷ روز حق بازگشت</b><span>اگر راضی نبودید، بدون دردسر مرجوع کنید</span></div>
+            </div>
+            <div class="feature reveal reveal-d3">
+                <div class="f-icon">☎</div>
+                <div><b>پشتیبانی واقعی</b><span>تیم پشتیبانی هر روز هفته پاسخگوی شماست</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ======================== خبرنامه ======================== -->
+<section class="section" style="padding-top:0">
+    <div class="container">
+        <div class="newsletter reveal">
+            <h3>از تخفیف‌ها جا نمانید</h3>
+            <p>ایمیل خود را وارد کنید تا اولین نفر از پیشنهادهای ویژه باخبر شوید.</p>
+            <form onsubmit="event.preventDefault(); toast('ایمیل شما ثبت شد. ممنون!'); this.reset();">
+                <input type="email" placeholder="ایمیل شما..." required aria-label="ایمیل">
+                <button type="submit" class="btn btn-amber">عضویت</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
