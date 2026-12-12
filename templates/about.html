@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 
 {% block title %}درباره ما — {{ site_name }}{% endblock %}
 
@@ -20,9 +21,9 @@
     </section>
 
     <div class="features" style="margin-bottom:30px">
-        <div class="feature"><div class="f-icon">◆</div><div><b>کیفیت قبل از کمیت</b><span>محصولات را دستی انتخاب می‌کنیم؛ فقط چیزهایی که خودمان می‌خریدیم.</span></div></div>
-        <div class="feature"><div class="f-icon">✓</div><div><b>شفافیت کامل</b><span>قیمت، موجودی و وضعیت سفارش همیشه قابل پیگیری است.</span></div></div>
-        <div class="feature"><div class="f-icon">☎</div><div><b>پشتیبانی انسانی</b><span>پشت تلفن و چت، آدم واقعی پاسخ می‌دهد، نه ربات.</span></div></div>
+        <div class="feature"><div class="f-icon">{{ icon('star', 21) }}</div><div><b>کیفیت قبل از کمیت</b><span>محصولات را دستی انتخاب می‌کنیم؛ فقط چیزهایی که خودمان می‌خریدیم.</span></div></div>
+        <div class="feature"><div class="f-icon">{{ icon('shield-check', 21) }}</div><div><b>شفافیت کامل</b><span>قیمت، موجودی و وضعیت سفارش همیشه قابل پیگیری است.</span></div></div>
+        <div class="feature"><div class="f-icon">{{ icon('headset', 21) }}</div><div><b>پشتیبانی انسانی</b><span>پشت تلفن و چت، آدم واقعی پاسخ می‌دهد، نه ربات.</span></div></div>
     </div>
 
     <div class="form-card" style="margin-bottom:50px;line-height:2.1">

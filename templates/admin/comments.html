@@ -1,4 +1,5 @@
 {% extends "admin/base_admin.html" %}
+{% from "_icons.html" import icon %}
 
 {% block title %}نظرات{% endblock %}
 {% block page_title %}مدیریت نظرات{% endblock %}
@@ -41,20 +42,20 @@
                             <form method="post" action="{{ url_for('admin.comment_status', comment_id=c.id, status=status) }}" style="display:inline">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                 <input type="hidden" name="status" value="approved">
-                                <button class="tbl-btn confirm" title="تأیید">✓</button>
+                                <button class="tbl-btn confirm" title="تأیید">{{ icon("check", 15) }}</button>
                             </form>
                             {% endif %}
                             {% if c.status != 'rejected' %}
                             <form method="post" action="{{ url_for('admin.comment_status', comment_id=c.id, status=status) }}" style="display:inline">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                 <input type="hidden" name="status" value="rejected">
-                                <button class="tbl-btn" title="رد">✕</button>
+                                <button class="tbl-btn" title="رد">{{ icon("close", 15) }}</button>
                             </form>
                             {% endif %}
                             <form method="post" action="{{ url_for('admin.comment_delete', comment_id=c.id) }}"
                                   data-confirm="این نظر برای همیشه حذف شود؟" style="display:inline">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                                <button class="tbl-btn danger" title="حذف">🗑</button>
+                                <button class="tbl-btn danger" title="حذف">{{ icon("trash", 15) }}</button>
                             </form>
                         </div>
                     </td>

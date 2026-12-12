@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0a5f52"/>
-      <stop offset="0.55" stop-color="#0e7c6b"/>
-      <stop offset="1" stop-color="#12836f"/>
+      <stop offset="0" stop-color="#262a6b"/>
+      <stop offset="0.55" stop-color="#3a3f8f"/>
+      <stop offset="1" stop-color="#4b50a8"/>
     </linearGradient>
     <radialGradient id="glow" cx="0.75" cy="0.2" r="0.7">
-      <stop offset="0" stop-color="#e8a33d" stop-opacity="0.55"/>
-      <stop offset="1" stop-color="#e8a33d" stop-opacity="0"/>
+      <stop offset="0" stop-color="#f2555a" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#f2555a" stop-opacity="0"/>
     </radialGradient>
     <pattern id="dots" width="34" height="34" patternUnits="userSpaceOnUse">
       <circle cx="1.6" cy="1.6" r="1.6" fill="#ffffff" opacity="0.11"/>
@@ -35,16 +35,16 @@
   </g>
 
   <g transform="translate(190 520)">
-    <rect x="-46" y="-46" width="92" height="92" rx="26" fill="#e8a33d"/>
-    <path d="M-19 8 L0 -17 L19 8 Z" fill="#2a1d05"/>
-    <circle cx="0" cy="16" r="5" fill="#2a1d05"/>
+    <rect x="-46" y="-46" width="92" height="92" rx="26" fill="#f2555a"/>
+    <path d="M-19 8 L0 -17 L19 8 Z" fill="#ffffff"/>
+    <circle cx="0" cy="16" r="5" fill="#ffffff"/>
   </g>
 
   <g font-family="Tahoma, sans-serif" direction="rtl" text-anchor="end">
-    <text x="880" y="560" font-size="58" font-weight="bold" fill="#ffffff" opacity="0.96">
+    <text x="880" y="560" font-size="58" font-weight="bold" fill="#ffffff" opacity="0.97">
       جشنواره ویژه
     </text>
-    <text x="880" y="618" font-size="30" fill="#d5e8e2" opacity="0.9">
+    <text x="880" y="618" font-size="30" fill="#c9ccf0" opacity="0.9">
       تا ۳۰٪ تخفیف روی منتخب‌ها
     </text>
   </g>

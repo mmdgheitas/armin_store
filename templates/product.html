@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% from "_macros.html" import product_card, stars %}
+{% from "_macros.html" import product_card %}
+{% from "_icons.html" import icon, star_rating %}
 
 {% block title %}{{ product.name }} — {{ site_name }}{% endblock %}
 {% block meta_description %}{{ product.short_desc or product.name }}{% endblock %}
@@ -30,8 +31,8 @@
         <div class="pd-info">
             <h1>{{ product.name }}</h1>
             <div class="pd-meta">
-                {{ stars(product.rating, product.rating_count) }}
-                <span>◉ {{ to_fa(product.views) }} بازدید</span>
+                {{ star_rating(product.rating, product.rating_count) }}
+                <span class="pd-meta-item">{{ icon('eye', 15) }} {{ to_fa(product.views) }} بازدید</span>
                 {% if product.sku %}<span>کد: {{ product.sku }}</span>{% endif %}
             </div>
             <p class="pd-short">{{ product.short_desc }}</p>
@@ -47,20 +48,20 @@
                 {% endif %}
                 <div style="margin-top:10px" class="pd-stock {{ 'out' if product.stock <= 0 else ('low' if product.stock <= 5 else 'ok') }}">
                     {% if product.stock <= 0 %}
-                        ✕ فعلاً ناموجود
+                        {{ icon('x-circle', 16) }} فعلاً ناموجود
                     {% elif product.stock <= 5 %}
-                        ⚠ تنها {{ to_fa(product.stock) }} عدد در انبار باقی مانده
+                        {{ icon('alert', 16) }} تنها {{ to_fa(product.stock) }} عدد در انبار باقی مانده
                     {% else %}
-                        ✓ موجود در انبار ({{ to_fa(product.stock) }} عدد)
+                        {{ icon('check-circle', 16) }} موجود در انبار ({{ to_fa(product.stock) }} عدد)
                     {% endif %}
                 </div>
             </div>
 
             <div class="pd-actions">
                 <div class="qty-picker">
-                    <button type="button" onclick="changeQty(1)" aria-label="افزایش">+</button>
+                    <button type="button" onclick="changeQty(1)" aria-label="افزایش">{{ icon('plus', 17) }}</button>
                     <input type="text" id="qty-input" value="{{ to_fa(1) }}" readonly aria-label="تعداد">
-                    <button type="button" onclick="changeQty(-1)" aria-label="کاهش">−</button>
+                    <button type="button" onclick="changeQty(-1)" aria-label="کاهش">{{ icon('minus', 17) }}</button>
                 </div>
                 <button class="btn btn-primary" id="add-to-cart-btn" data-add-cart="{{ product.id }}"
                         {{ 'disabled' if product.stock <= 0 }} style="flex:1;min-width:200px">
@@ -69,9 +70,9 @@
             </div>
 
             <div class="pd-trust">
-                <div><span>⛟</span>ارسال سریع</div>
-                <div><span>✓</span>اصالت کالا</div>
-                <div><span>↺</span>۷ روز بازگشت</div>
+                <div>{{ icon('truck', 20) }}<span>ارسال سریع</span></div>
+                <div>{{ icon('shield-check', 20) }}<span>اصالت کالا</span></div>
+                <div>{{ icon('refresh', 20) }}<span>۷ روز بازگشت</span></div>
             </div>
         </div>
     </div>
@@ -112,9 +113,7 @@
                                 <div class="comment-avatar">{{ c.name[0] }}</div>
                                 <div>
                                     <b>{{ c.name }}</b>
-                                    <div class="stars">
-                                        {% for i in range(1, 6) %}{% if i <= c.rating %}★{% else %}<span class="off">★</span>{% endif %}{% endfor %}
-                                    </div>
+                                    {{ star_rating(c.rating, size=13) }}
                                 </div>
                                 <time style="margin-inline-start:auto">{{ jalali_date(c.created_at) }}</time>
                             </div>
@@ -123,7 +122,7 @@
                         {% endfor %}
                     {% else %}
                         <div class="empty-state" style="padding:40px 20px">
-                            <div class="big">✎</div>
+                            <div class="big">{{ icon('message', 44) }}</div>
                             <h3>هنوز نظری ثبت نشده</h3>
                             <p>اولین نفری باشید که نظر می‌دهد.</p>
                         </div>
@@ -138,7 +137,11 @@
                             <label>امتیاز شما</label>
                             <div class="rating-input" id="rating-input">
                                 {% for i in range(1, 6) %}
-                                <button type="button" data-val="{{ i }}" style="background:none;border:none;font-size:26px;cursor:pointer;color:var(--line);padding:0 2px;transition:color .15s">★</button>
+                                <button type="button" data-val="{{ i }}" class="rating-star" aria-label="امتیاز {{ to_fa(i) }}">
+                                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                        <path d="M12 3.5l2.7 5.5 6 .9-4.35 4.2 1 5.95L12 17.25 6.65 20.05l1-5.95L3.3 9.9l6-.9z"/>
+                                    </svg>
+                                </button>
                                 {% endfor %}
                                 <input type="hidden" name="rating" id="rating-value" value="5">
                             </div>

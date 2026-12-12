@@ -1,4 +1,5 @@
 {% extends "admin/base_admin.html" %}
+{% from "_icons.html" import icon %}
 
 {% block title %}بنرها{% endblock %}
 {% block page_title %}مدیریت بنرها{% endblock %}
@@ -26,11 +27,11 @@
                         <td>
                             <div class="table-actions">
                                 <button class="tbl-btn" title="ویرایش"
-                                        onclick="const f=document.getElementById('edit-{{ b.id }}'); f.style.display = f.style.display === 'none' ? 'flex' : 'none'">✎</button>
+                                        onclick="const f=document.getElementById('edit-{{ b.id }}'); f.style.display = f.style.display === 'none' ? 'flex' : 'none'">{{ icon('edit', 15) }}</button>
                                 <form method="post" action="{{ url_for('admin.banner_delete', banner_id=b.id) }}"
                                       data-confirm="این بنر حذف شود؟" style="display:inline">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                                    <button class="tbl-btn danger" title="حذف">✕</button>
+                                    <button class="tbl-btn danger" title="حذف">{{ icon("trash", 15) }}</button>
                                 </form>
                             </div>
                         </td>
@@ -94,7 +95,7 @@
                 <label class="switch" style="margin-bottom:16px">
                     <input type="checkbox" name="is_active" value="1" checked> نمایش فعال
                 </label>
-                <button class="btn btn-primary btn-block btn-sm" type="submit">+ افزودن بنر</button>
+                <button class="btn btn-primary btn-block btn-sm" type="submit">{{ icon("plus", 16) }} افزودن بنر</button>
             </form>
         </div>
     </div>

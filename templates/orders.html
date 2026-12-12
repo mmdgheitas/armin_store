@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_macros.html" import status_pill %}
+{% from "_icons.html" import icon %}
 
 {% block title %}سفارش‌های من — {{ site_name }}{% endblock %}
 
@@ -12,7 +13,7 @@
 
     <div class="section-head" style="margin-top:14px">
         <div><h2>سفارش‌های من</h2><p>{{ to_fa(orders|length) }} سفارش ثبت شده</p></div>
-        <a href="{{ url_for('auth.profile') }}" class="more-link">پروفایل ←</a>
+        <a href="{{ url_for('auth.profile') }}" class="more-link">پروفایل {{ icon('arrow-left', 16) }}</a>
     </div>
 
     {% if orders %}
@@ -28,16 +29,16 @@
                 <span>روش پرداخت: {{ 'آنلاین' if o.payment_method == 'online' else 'در محل' }}</span>
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap">
-                <a href="{{ url_for('main.track_order', order_number=o.order_number) }}" class="btn btn-outline btn-sm">پیگیری</a>
+                <a href="{{ url_for('main.track_order', order_number=o.order_number) }}" class="btn btn-outline btn-sm">{{ icon('package', 15) }} پیگیری</a>
                 {% if o.status == 'pending' and o.payment_method == 'online' %}
-                    <a href="{{ url_for('main.payment', order_id=o.id) }}" class="btn btn-primary btn-sm">پرداخت</a>
+                    <a href="{{ url_for('main.payment', order_id=o.id) }}" class="btn btn-primary btn-sm">{{ icon('card', 15) }} پرداخت</a>
                 {% endif %}
             </div>
         </div>
         {% endfor %}
     {% else %}
         <div class="empty-state" style="margin-bottom:60px">
-            <div class="big">▤</div>
+            <div class="big">{{ icon('receipt', 46) }}</div>
             <h3>هنوز سفارشی ثبت نکرده‌اید</h3>
             <p>اولین خرید خود را انجام دهید.</p>
             <a href="{{ url_for('main.products') }}" class="btn btn-primary">مشاهده محصولات</a>

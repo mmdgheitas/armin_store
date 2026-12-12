@@ -230,3 +230,6 @@ instance/*.db-wal
 instance/*.db-shm
 static/uploads/*
 !static/uploads/.gitkeep
+
+# پیش‌نمایش‌های موقت پالت
+palette_options.png

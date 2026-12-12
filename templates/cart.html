@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 
 {% block title %}سبد خرید — {{ site_name }}{% endblock %}
 
@@ -12,7 +13,7 @@
     <div class="section-head" style="margin-top:14px">
         <div><h2>سبد خرید شما</h2>
             <p>{{ to_fa(items|length) }} کالا در سبد</p></div>
-        <a href="{{ url_for('main.products') }}" class="more-link">ادامه خرید ←</a>
+        <a href="{{ url_for('main.products') }}" class="more-link">ادامه خرید {{ icon('arrow-left', 16) }}</a>
     </div>
 
     {% if items %}
@@ -31,11 +32,11 @@
                 </div>
                 <div class="ci-actions">
                     <div class="qty-picker sm">
-                        <button type="button" class="qty-inc" data-id="{{ item.id }}" data-cur="{{ item.quantity }}">+</button>
+                        <button type="button" class="qty-inc" data-id="{{ item.id }}" data-cur="{{ item.quantity }}" aria-label="افزایش">{{ icon('plus', 15) }}</button>
                         <input type="text" value="{{ to_fa(item.quantity) }}" readonly aria-label="تعداد">
-                        <button type="button" class="qty-dec" data-id="{{ item.id }}" data-cur="{{ item.quantity }}">−</button>
+                        <button type="button" class="qty-dec" data-id="{{ item.id }}" data-cur="{{ item.quantity }}" aria-label="کاهش">{{ icon('minus', 15) }}</button>
                     </div>
-                    <button class="remove-btn" data-remove="{{ item.id }}" title="حذف" aria-label="حذف">✕</button>
+                    <button class="remove-btn" data-remove="{{ item.id }}" title="حذف" aria-label="حذف">{{ icon('trash', 17) }}</button>
                 </div>
             </div>
             {% endfor %}
@@ -46,15 +47,15 @@
             <div class="summary-row"><span>جمع کالاها</span><span id="sum-subtotal">{{ format_price(subtotal) }} ریال</span></div>
             <div class="summary-row"><span>هزینه ارسال</span><span>{{ format_price(shipping) }} ریال</span></div>
             <div class="summary-row total"><span>مبلغ قابل پرداخت</span><span id="sum-total">{{ format_price(total) }} ریال</span></div>
-            <a href="{{ url_for('main.checkout') }}" class="btn btn-primary btn-block" style="margin-top:18px">ادامه و تسویه حساب</a>
-            <div style="margin-top:14px;font-size:12.5px;color:var(--muted);text-align:center">
-                🔒 پرداخت امن از طریق درگاه بانکی
-            </div>
+            <a href="{{ url_for('main.checkout') }}" class="btn btn-primary btn-block" style="margin-top:18px">
+                ادامه و تسویه حساب {{ icon('arrow-left', 17) }}
+            </a>
+            <div class="secure-note">{{ icon('lock', 15) }} پرداخت امن از طریق درگاه بانکی</div>
         </aside>
     </div>
     {% else %}
     <div class="empty-state" style="margin-bottom:60px">
-        <div class="big">⛬</div>
+        <div class="big">{{ icon('cart', 46) }}</div>
         <h3>سبد خرید شما خالی است</h3>
         <p>محصولات مورد علاقه‌تان را به سبد اضافه کنید.</p>
         <a href="{{ url_for('main.products') }}" class="btn btn-primary">مشاهده محصولات</a>

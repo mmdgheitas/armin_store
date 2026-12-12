@@ -1,4 +1,5 @@
 {% extends "admin/base_admin.html" %}
+{% from "_icons.html" import icon %}
 
 {% block title %}سفارش {{ order.order_number }}{% endblock %}
 {% block page_title %}سفارش {{ order.order_number }}{% endblock %}
@@ -82,7 +83,7 @@
             </div>
         </div>
 
-        <a href="{{ url_for('admin.orders') }}" class="btn btn-outline btn-block">← بازگشت به لیست</a>
+        <a href="{{ url_for('admin.orders') }}" class="btn btn-outline btn-block">{{ icon('arrow-right', 16) }} بازگشت به لیست</a>
     </aside>
 </div>
 {% endblock %}

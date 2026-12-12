@@ -1,4 +1,5 @@
 {% extends "admin/base_admin.html" %}
+{% from "_icons.html" import icon %}
 
 {% block title %}کاربران{% endblock %}
 {% block page_title %}مدیریت کاربران{% endblock %}
@@ -44,13 +45,13 @@
                             <form method="post" action="{{ url_for('admin.user_toggle', user_id=u.id) }}" style="display:inline">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                 <button class="tbl-btn" title="{{ 'غیرفعال کردن' if u.is_active else 'فعال کردن' }}">
-                                    {{ '⊘' if u.is_active else '✓' }}
+                                    {{ icon('x-circle', 15) if u.is_active else icon('check', 15) }}
                                 </button>
                             </form>
                             <form method="post" action="{{ url_for('admin.user_delete', user_id=u.id) }}"
                                   data-confirm="این کاربر و سبد خریدش حذف شود؟" style="display:inline">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                                <button class="tbl-btn danger" title="حذف">✕</button>
+                                <button class="tbl-btn danger" title="حذف">{{ icon("trash", 15) }}</button>
                             </form>
                         </div>
                         {% else %}

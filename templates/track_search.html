@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 
 {% block title %}پیگیری سفارش — {{ site_name }}{% endblock %}
 
@@ -10,7 +11,7 @@
 
     <div class="form-card" style="margin:26px 0 60px">
         <div style="text-align:center;margin-bottom:24px">
-            <div style="width:64px;height:64px;border-radius:20px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;font-size:28px;margin:0 auto 14px">⛟</div>
+            <div class="track-hero-icon">{{ icon('package', 30) }}</div>
             <h2 style="font-size:22px;font-weight:900">پیگیری سفارش</h2>
             <p style="color:var(--muted);font-size:13.5px;margin-top:6px">
                 شماره سفارش خود را وارد کنید تا آخرین وضعیت را ببینید.

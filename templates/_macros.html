@@ -1,3 +1,5 @@
+{% from "_icons.html" import icon, star_rating %}
+
 {# ماکروهای مشترک قالب‌ها #}
 
 {% macro product_card(p, delay=0) %}
@@ -11,17 +13,21 @@
         {% elif p.stock <= 5 %}
             <span class="stock-badge">{{ to_fa(p.stock) }} عدد باقی‌مانده</span>
         {% endif %}
-        <a href="{{ url_for('main.product_detail', slug=p.slug) }}">
+        <a href="{{ url_for('main.product_detail', slug=p.slug) }}" class="pm-link">
             <img src="{{ url_for('static', filename='images/' + (p.image or 'products/headphones.jpg')) }}"
                  alt="{{ p.name }}" loading="lazy">
         </a>
+        <button class="pm-quick" data-add-cart="{{ p.id }}" aria-label="افزودن سریع به سبد"
+                {{ 'disabled' if p.stock <= 0 }} title="افزودن سریع به سبد">
+            {{ icon('plus', 18) }}
+        </button>
     </div>
     <div class="product-body">
         {% if p.category_name %}<div class="product-cat">{{ p.category_name }}</div>{% endif %}
         <h3 class="product-name">
             <a href="{{ url_for('main.product_detail', slug=p.slug) }}">{{ p.name }}</a>
         </h3>
-        {{ stars(p.rating, p.rating_count) }}
+        {{ star_rating(p.rating, p.rating_count) }}
         <div class="price-row">
             {% if p.discount_price %}
                 <span class="price-old">{{ format_price(p.price) }}</span>
@@ -31,19 +37,11 @@
             {% endif %}
         </div>
         <button class="add-cart-btn" data-add-cart="{{ p.id }}" {{ 'disabled' if p.stock <= 0 }}>
-            {{ 'ناموجود' if p.stock <= 0 else 'افزودن به سبد' }}
+            {{ icon('cart', 17) }}
+            <span>{{ 'ناموجود' if p.stock <= 0 else 'افزودن به سبد' }}</span>
         </button>
     </div>
 </article>
-{% endmacro %}
-
-{% macro stars(rating, count=0) %}
-<div class="stars">
-    {% for i in range(1, 6) %}
-        {% if i <= rating|round(0, 'floor')|int %}★{% else %}<span class="off">★</span>{% endif %}
-    {% endfor %}
-    {% if count %}<span class="rc">({{ to_fa(count) }})</span>{% endif %}
-</div>
 {% endmacro %}
 
 {% macro status_pill(status, statuses) %}

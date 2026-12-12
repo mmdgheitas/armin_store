@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 
 {% block title %}تماس با ما — {{ site_name }}{% endblock %}
 
@@ -14,11 +15,11 @@
 
     <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:24px;padding-bottom:60px" class="contact-grid">
         <div>
-            <div class="feature" style="margin-bottom:14px"><div class="f-icon">☎</div>
+            <div class="feature" style="margin-bottom:14px"><div class="f-icon">{{ icon('phone', 21) }}</div>
                 <div><b>تلفن پشتیبانی</b><span>{{ support_phone }}</span></div></div>
-            <div class="feature" style="margin-bottom:14px"><div class="f-icon">✉</div>
+            <div class="feature" style="margin-bottom:14px"><div class="f-icon">{{ icon('mail', 21) }}</div>
                 <div><b>ایمیل</b><span>{{ support_email }}</span></div></div>
-            <div class="feature"><div class="f-icon">◷</div>
+            <div class="feature"><div class="f-icon">{{ icon('clock', 21) }}</div>
                 <div><b>ساعات پاسخگویی</b><span>شنبه تا پنجشنبه، ۹ صبح تا ۱۸</span></div></div>
         </div>
 
@@ -31,7 +32,7 @@
                 </div>
                 <div class="field"><label>موضوع</label><input class="input" required></div>
                 <div class="field"><label>متن پیام</label><textarea class="input" rows="5" required></textarea></div>
-                <button class="btn btn-primary btn-block" type="submit">ارسال پیام</button>
+                <button class="btn btn-primary btn-block" type="submit">{{ icon('send', 17) }} ارسال پیام</button>
             </form>
         </div>
     </div>

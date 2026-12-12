@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_macros.html" import product_card %}
+{% from "_icons.html" import icon %}
 
 {% block title %}{{ site_name }} — {{ site_tagline }}{% endblock %}
 
@@ -16,8 +17,10 @@
                 بسته‌بندی ویژه و پشتیبانی واقعی تا درِ خانه شما.
             </p>
             <div class="hero-cta">
-                <a href="{{ url_for('main.products') }}" class="btn btn-amber">شروع خرید →</a>
-                <a href="#categories" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.25)">دسته‌بندی‌ها</a>
+                <a href="{{ url_for('main.products') }}" class="btn btn-amber">
+                    شروع خرید {{ icon('arrow-left', 18) }}
+                </a>
+                <a href="#categories" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.22)">دسته‌بندی‌ها</a>
             </div>
             <div class="hero-stats">
                 <div class="stat"><b>{{ to_fa('۱۰۰۰+') }}</b><span>محصول متنوع</span></div>
@@ -66,14 +69,16 @@
                 <h2>از کجا شروع کنیم؟</h2>
                 <p>دسته‌بندی‌ها را ببینید و سریع‌تر به آنچه می‌خواهید برسید.</p>
             </div>
-            <a href="{{ url_for('main.products') }}" class="more-link">همه محصولات ←</a>
+            <a href="{{ url_for('main.products') }}" class="more-link">همه محصولات {{ icon('arrow-left', 16) }}</a>
         </div>
         <div class="cat-grid">
+            {% set cat_icons = {'digital':'smartphone','fashion':'shirt','accessories':'glasses','home':'home','beauty':'droplet'} %}
             {% for c in categories %}
             <a href="{{ url_for('main.products', category=c.slug) }}" class="cat-card reveal {{ 'reveal-d1' if loop.index % 3 == 1 }}{{ 'reveal-d2' if loop.index % 3 == 2 }}">
-                <div class="cat-icon">{{ ['◈','◐','◇','◉','✿'][loop.index0 % 5] }}</div>
+                <div class="cat-icon">{{ icon(cat_icons.get(c.slug, 'grid'), 26) }}</div>
                 <b>{{ c.name }}</b>
                 <span>{{ c.description|truncate(38) if c.description else 'مشاهده محصولات' }}</span>
+                <span class="cat-arrow">{{ icon('arrow-left', 15) }}</span>
             </a>
             {% endfor %}
         </div>
@@ -89,7 +94,7 @@
                 <h2>منتخب این هفته</h2>
                 <p>محصولاتی که مشتری‌های ما بیشتر از همه دوستشان داشتند.</p>
             </div>
-            <a href="{{ url_for('main.products', sort='popular') }}" class="more-link">همه پرفروش‌ها ←</a>
+            <a href="{{ url_for('main.products', sort='popular') }}" class="more-link">همه پرفروش‌ها {{ icon('arrow-left', 16) }}</a>
         </div>
         <div class="product-grid">
             {% for p in featured %}
@@ -106,10 +111,13 @@
     <div class="container">
         <div class="promo-banner reveal">
             <img class="bg" src="{{ url_for('static', filename='images/' + (promo_banners[0].image or 'banners/promo.svg')) }}" alt="">
-            <div>
+            <div class="promo-copy">
+                <span class="promo-kicker">{{ icon('sparkle', 15) }} پیشنهاد ویژه</span>
                 <h3>{{ promo_banners[0].title }}</h3>
                 <p>{{ promo_banners[0].subtitle }}</p>
-                <a href="{{ promo_banners[0].link or url_for('main.products') }}" class="btn btn-amber">مشاهده مجموعه →</a>
+                <a href="{{ promo_banners[0].link or url_for('main.products') }}" class="btn btn-amber">
+                    مشاهده مجموعه {{ icon('arrow-left', 17) }}
+                </a>
             </div>
         </div>
     </div>
@@ -125,7 +133,7 @@
                 <h2>فرصت‌های تخفیف‌دار</h2>
                 <p>تا تمام نشده، از تخفیف‌های فعال استفاده کنید.</p>
             </div>
-            <a href="{{ url_for('main.products', sort='cheapest') }}" class="more-link">همه تخفیف‌دارها ←</a>
+            <a href="{{ url_for('main.products', sort='cheapest') }}" class="more-link">همه تخفیف‌دارها {{ icon('arrow-left', 16) }}</a>
         </div>
         <div class="product-grid">
             {% for p in discounted %}
@@ -142,10 +150,10 @@
     <div class="container">
         <div class="section-head reveal">
             <div>
-                <h2>تازه‌ رسیده‌ها</h2>
+                <h2>تازه رسیده‌ها</h2>
                 <p>جدیدترین محصولاتی که به فروشگاه اضافه شده‌اند.</p>
             </div>
-            <a href="{{ url_for('main.products', sort='newest') }}" class="more-link">همه جدیدها ←</a>
+            <a href="{{ url_for('main.products', sort='newest') }}" class="more-link">همه جدیدها {{ icon('arrow-left', 16) }}</a>
         </div>
         <div class="product-grid">
             {% for p in newest %}
@@ -161,19 +169,19 @@
     <div class="container">
         <div class="features">
             <div class="feature reveal">
-                <div class="f-icon">⛟</div>
+                <div class="f-icon">{{ icon('truck', 22) }}</div>
                 <div><b>ارسال سریع و مطمئن</b><span>ارسال به سراسر کشور با بسته‌بندی ویژه و کد رهگیری</span></div>
             </div>
             <div class="feature reveal reveal-d1">
-                <div class="f-icon">✓</div>
+                <div class="f-icon">{{ icon('shield-check', 22) }}</div>
                 <div><b>گارانتی اصالت کالا</b><span>همه محصولات با ضمانت اصالت و کیفیت عرضه می‌شوند</span></div>
             </div>
             <div class="feature reveal reveal-d2">
-                <div class="f-icon">↺</div>
+                <div class="f-icon">{{ icon('refresh', 22) }}</div>
                 <div><b>۷ روز حق بازگشت</b><span>اگر راضی نبودید، بدون دردسر مرجوع کنید</span></div>
             </div>
             <div class="feature reveal reveal-d3">
-                <div class="f-icon">☎</div>
+                <div class="f-icon">{{ icon('headset', 22) }}</div>
                 <div><b>پشتیبانی واقعی</b><span>تیم پشتیبانی هر روز هفته پاسخگوی شماست</span></div>
             </div>
         </div>
@@ -188,7 +196,9 @@
             <p>ایمیل خود را وارد کنید تا اولین نفر از پیشنهادهای ویژه باخبر شوید.</p>
             <form onsubmit="event.preventDefault(); toast('ایمیل شما ثبت شد. ممنون!'); this.reset();">
                 <input type="email" placeholder="ایمیل شما..." required aria-label="ایمیل">
-                <button type="submit" class="btn btn-amber">عضویت</button>
+                <button type="submit" class="btn btn-amber">
+                    {{ icon('send', 17) }} عضویت
+                </button>
             </form>
         </div>
     </div>

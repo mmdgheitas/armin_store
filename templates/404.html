@@ -1,9 +1,10 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}صفحه پیدا نشد — {{ site_name }}{% endblock %}
 {% block content %}
 <div class="container">
     <div class="empty-state" style="margin:60px auto;max-width:600px">
-        <div class="big" style="font-size:84px;color:var(--teal)">۴۰۴</div>
+        <div class="err-mark">{{ icon("search", 56) }}</div>
         <h3>این صفحه پیدا نشد</h3>
         <p>ممکن است آدرس اشتباه باشد یا صفحه حذف شده باشد.</p>
         <a href="{{ url_for('main.index') }}" class="btn btn-primary">بازگشت به خانه</a>

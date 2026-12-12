@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 
 {% block title %}تسویه حساب — {{ site_name }}{% endblock %}
 
@@ -71,10 +72,12 @@
                 <div class="pay-methods">
                     <label class="pay-method selected">
                         <input type="radio" name="payment_method" value="online" checked>
+                        <span class="pm-icon">{{ icon('card', 20) }}</span>
                         <div><b>پرداخت آنلاین</b><span>انتقال به درگاه بانکی امن</span></div>
                     </label>
                     <label class="pay-method">
                         <input type="radio" name="payment_method" value="cod">
+                        <span class="pm-icon">{{ icon('cash', 20) }}</span>
                         <div><b>پرداخت در محل</b><span>پرداخت هنگام تحویل کالا</span></div>
                     </label>
                 </div>
@@ -98,7 +101,7 @@
             <div style="height:1px;background:var(--line);margin:12px 0"></div>
 
             <div class="field" style="margin-bottom:10px">
-                <label style="font-size:13px">کد تخفیف دارید؟</label>
+                <label class="coupon-label">{{ icon('tag', 15) }} کد تخفیف دارید؟</label>
                 <div class="coupon-row">
                     <input class="input" type="text" name="coupon_code" placeholder="ARMIN10"
                            style="padding:9px 13px;text-transform:uppercase">
@@ -110,7 +113,7 @@
             <div class="summary-row total"><span>مبلغ قابل پرداخت</span><span>{{ format_price(total) }} ریال</span></div>
 
             <button type="submit" class="btn btn-primary btn-block" style="margin-top:18px">
-                ثبت سفارش و پرداخت
+                {{ icon('lock', 17) }} ثبت سفارش و پرداخت
             </button>
             <div style="margin-top:14px;font-size:12.5px;color:var(--muted);text-align:center">
                 با ثبت سفارش، <a href="{{ url_for('main.terms') }}" style="color:var(--teal)">قوانین</a> را می‌پذیرید.

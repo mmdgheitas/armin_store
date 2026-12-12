@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_macros.html" import status_pill %}
+{% from "_icons.html" import icon %}
 
 {% block title %}پیگیری سفارش {{ order.order_number }} — {{ site_name }}{% endblock %}
 
@@ -21,11 +22,11 @@
 
     <div class="form-card" style="margin-bottom:24px">
         {% set steps = [
-            ('pending', 'ثبت سفارش', '✎'),
-            ('paid', 'پرداخت', '✓'),
-            ('processing', 'در حال آماده‌سازی', '⟳'),
-            ('shipped', 'ارسال شده', '⛟'),
-            ('delivered', 'تحویل داده شد', '⌂')
+            ('pending', 'ثبت سفارش', 'receipt'),
+            ('paid', 'پرداخت', 'card'),
+            ('processing', 'در حال آماده‌سازی', 'package'),
+            ('shipped', 'ارسال شده', 'truck'),
+            ('delivered', 'تحویل داده شد', 'check-circle')
         ] %}
         {% set order_keys = ['pending', 'paid', 'processing', 'shipped', 'delivered'] %}
         {% set cur = namespace(idx=0) %}
@@ -35,9 +36,9 @@
 
         <div class="track-steps" id="track-steps" data-current="{{ current_idx }}">
             <div class="track-progress" id="track-progress"></div>
-            {% for key, label, icon in steps %}
+            {% for key, label, icon_name in steps %}
             <div class="track-step {{ 'done' if current_idx >= loop.index0 else '' }} {{ 'current' if current_idx == loop.index0 }}">
-                <div class="ts-dot">{{ icon }}</div>
+                <div class="ts-dot">{{ icon(icon_name, 18) }}</div>
                 <span>{{ label }}</span>
             </div>
             {% endfor %}
@@ -81,7 +82,7 @@
     </div>
     {% else %}
     <div class="form-card" style="margin:30px 0">
-        <h3>پیگیری سفارش</h3>
+        <h3>{{ icon('package', 18) }} پیگیری سفارش</h3>
         <form method="get" onsubmit="location.href='/track/' + this.num.value.trim(); return false;"
               style="display:flex;gap:10px;flex-wrap:wrap">
             <input class="input" name="num" placeholder="شماره سفارش (مثلاً AR-100001)" required

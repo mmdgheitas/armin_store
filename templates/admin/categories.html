@@ -1,4 +1,5 @@
 {% extends "admin/base_admin.html" %}
+{% from "_icons.html" import icon %}
 
 {% block title %}دسته‌بندی‌ها{% endblock %}
 {% block page_title %}مدیریت دسته‌بندی‌ها{% endblock %}
@@ -20,11 +21,11 @@
                         <td>
                             <div class="table-actions">
                                 <button class="tbl-btn" title="ویرایش"
-                                        onclick="document.getElementById('edit-{{ c.id }}').style.display = document.getElementById('edit-{{ c.id }}').style.display === 'none' ? 'flex' : 'none'">✎</button>
+                                        onclick="document.getElementById('edit-{{ c.id }}').style.display = document.getElementById('edit-{{ c.id }}').style.display === 'none' ? 'flex' : 'none'">{{ icon('edit', 15) }}</button>
                                 <form method="post" action="{{ url_for('admin.category_delete', cat_id=c.id) }}"
                                       data-confirm="این دسته‌بندی حذف شود؟ محصولات آن بدون دسته می‌شوند." style="display:inline">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                                    <button class="tbl-btn danger" title="حذف">✕</button>
+                                    <button class="tbl-btn danger" title="حذف">{{ icon("trash", 15) }}</button>
                                 </form>
                             </div>
                         </td>
@@ -67,7 +68,7 @@
                 <div class="field"><label>تصویر (اختیاری)</label>
                     <div class="file-drop"><input type="file" name="image" accept="image/*"><span class="fd-label">انتخاب تصویر</span></div>
                 </div>
-                <button class="btn btn-primary btn-block btn-sm" type="submit">+ افزودن دسته‌بندی</button>
+                <button class="btn btn-primary btn-block btn-sm" type="submit">{{ icon("plus", 16) }} افزودن دسته‌بندی</button>
             </form>
         </div>
     </div>

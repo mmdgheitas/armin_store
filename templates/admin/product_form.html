@@ -1,4 +1,5 @@
 {% extends "admin/base_admin.html" %}
+{% from "_icons.html" import icon %}
 
 {% block title %}{{ 'ویرایش محصول' if product else 'محصول جدید' }}{% endblock %}
 {% block page_title %}{{ 'ویرایش: ' + product.name if product else 'افزودن محصول جدید' }}{% endblock %}
@@ -94,7 +95,7 @@
     <div class="panel">
         <div class="panel-head">
             <h3>مشخصات فنی</h3>
-            <button type="button" class="add-spec-btn" id="add-spec" style="padding:6px 16px">+ افزودن ردیف</button>
+            <button type="button" class="add-spec-btn" id="add-spec" style="padding:6px 16px">{{ icon('plus', 15) }} افزودن ردیف</button>
         </div>
         <div class="panel-body">
             <div class="spec-rows" id="spec-rows">
@@ -103,14 +104,14 @@
                     <div class="spec-row">
                         <input class="input" name="spec_key" value="{{ s.spec_key }}" placeholder="عنوان">
                         <input class="input" name="spec_value" value="{{ s.spec_value }}" placeholder="مقدار">
-                        <button type="button" class="tbl-btn danger" onclick="this.parentElement.remove()">✕</button>
+                        <button type="button" class="tbl-btn danger" onclick="this.parentElement.remove()">{{ icon('close', 15) }}</button>
                     </div>
                     {% endfor %}
                 {% else %}
                     <div class="spec-row">
                         <input class="input" name="spec_key" placeholder="عنوان (مثلاً وزن)">
                         <input class="input" name="spec_value" placeholder="مقدار (مثلاً ۲۵۰ گرم)">
-                        <button type="button" class="tbl-btn danger" onclick="this.parentElement.remove()">✕</button>
+                        <button type="button" class="tbl-btn danger" onclick="this.parentElement.remove()">{{ icon('close', 15) }}</button>
                     </div>
                 {% endif %}
             </div>
@@ -118,7 +119,7 @@
     </div>
 
     <div style="display:flex;gap:12px">
-        <button class="btn btn-primary" type="submit">{{ 'ذخیره تغییرات' if product else 'افزودن محصول' }}</button>
+        <button class="btn btn-primary" type="submit">{{ icon('check', 17) }} {{ 'ذخیره تغییرات' if product else 'افزودن محصول' }}</button>
         <a href="{{ url_for('admin.products') }}" class="btn btn-outline">انصراف</a>
     </div>
 </form>

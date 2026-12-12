@@ -7,56 +7,74 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
     <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
+    {% from "_icons.html" import icon %}
+    <script>
+        (function () {
+            var t = localStorage.getItem('theme');
+            if (t === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                document.addEventListener('DOMContentLoaded', function () {
+                    document.body.classList.add('is-dark');
+                });
+            }
+        })();
+    </script>
 </head>
 <body class="admin-body">
 <aside class="admin-sidebar" id="admin-sidebar">
     <a href="{{ url_for('admin.dashboard') }}" class="admin-logo">
-        <span class="logo-mark">آ</span>
-        <div>{{ site_name }}<small>پنل مدیریت</small></div>
+        <span class="logo-mark">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2.9L20 7v10l-8 4.1L4 17V7z"/><path d="M4 7l8 4.1L20 7"/><path d="M12 11.1V21"/>
+            </svg>
+        </span>
+        <div class="admin-logo-text">{{ site_name }}<small>پنل مدیریت</small></div>
     </a>
 
     <nav class="admin-nav">
         <a href="{{ url_for('admin.dashboard') }}" class="anav {{ 'active' if request.endpoint == 'admin.dashboard' }}">
-            <span>▦</span> داشبورد</a>
+            {{ icon('chart', 18) }} داشبورد</a>
         <div class="anav-group">فروش</div>
         <a href="{{ url_for('admin.orders') }}" class="anav {{ 'active' if request.endpoint in ('admin.orders','admin.order_detail') }}">
-            <span>▤</span> سفارش‌ها {% if pending_orders_count %}<em>{{ to_fa(pending_orders_count) }}</em>{% endif %}</a>
+            {{ icon('receipt', 18) }} سفارش‌ها {% if pending_orders_count %}<em>{{ to_fa(pending_orders_count) }}</em>{% endif %}</a>
         <a href="{{ url_for('admin.coupons') }}" class="anav {{ 'active' if request.endpoint == 'admin.coupons' }}">
-            <span>◈</span> کوپن‌های تخفیف</a>
+            {{ icon('ticket', 18) }} کوپن‌های تخفیف</a>
         <div class="anav-group">کاتالوگ</div>
         <a href="{{ url_for('admin.products') }}" class="anav {{ 'active' if request.endpoint in ('admin.products','admin.product_new','admin.product_edit') }}">
-            <span>▧</span> محصولات</a>
+            {{ icon('package', 18) }} محصولات</a>
         <a href="{{ url_for('admin.categories') }}" class="anav {{ 'active' if request.endpoint == 'admin.categories' }}">
-            <span>▥</span> دسته‌بندی‌ها</a>
+            {{ icon('grid', 18) }} دسته‌بندی‌ها</a>
         <div class="anav-group">محتوا</div>
         <a href="{{ url_for('admin.banners') }}" class="anav {{ 'active' if request.endpoint == 'admin.banners' }}">
-            <span>▭</span> بنرها</a>
+            {{ icon('image', 18) }} بنرها</a>
         <a href="{{ url_for('admin.comments') }}" class="anav {{ 'active' if request.endpoint == 'admin.comments' }}">
-            <span>✎</span> نظرات {% set pc = pending_comments_count or 0 %}{% if pc %}<em>{{ to_fa(pc) }}</em>{% endif %}</a>
+            {{ icon('message', 18) }} نظرات {% set pc = pending_comments_count or 0 %}{% if pc %}<em>{{ to_fa(pc) }}</em>{% endif %}</a>
         <div class="anav-group">مدیریت</div>
         <a href="{{ url_for('admin.users') }}" class="anav {{ 'active' if request.endpoint == 'admin.users' }}">
-            <span>◉</span> کاربران</a>
+            {{ icon('users', 18) }} کاربران</a>
         <a href="{{ url_for('admin.settings') }}" class="anav {{ 'active' if request.endpoint == 'admin.settings' }}">
-            <span>⚙</span> تنظیمات</a>
+            {{ icon('gear', 18) }} تنظیمات</a>
     </nav>
 
     <div class="admin-sidebar-foot">
-        <a href="{{ url_for('main.index') }}" target="_blank">↗ مشاهده سایت</a>
-        <a href="{{ url_for('auth.logout') }}">⎋ خروج</a>
+        <a href="{{ url_for('main.index') }}" target="_blank">{{ icon('external', 14) }} مشاهده سایت</a>
+        <a href="{{ url_for('auth.logout') }}">{{ icon('logout', 14) }} خروج</a>
     </div>
 </aside>
 
 <div class="admin-main">
     <header class="admin-topbar">
-        <button class="admin-menu-btn" id="admin-menu-btn" aria-label="منو">☰</button>
+        <button class="admin-menu-btn" id="admin-menu-btn" aria-label="منو">{{ icon('menu', 21) }}</button>
         <div class="admin-page-title">{% block page_title %}داشبورد{% endblock %}</div>
         <div class="admin-top-actions">
             <button class="notif-btn" id="notif-btn" title="اعلان‌ها" aria-label="اعلان‌ها">
-                ◔ <span class="notif-badge" id="notif-badge" hidden>0</span>
+                {{ icon('bell', 19) }}
+                <span class="notif-badge" id="notif-badge" hidden>0</span>
             </button>
             <a href="{{ url_for('auth.profile') }}" class="admin-user">
                 <span class="admin-avatar">{{ current_user.username[0]|upper }}</span>
-                <span>{{ current_user.username }}<small>مدیر</small></span>
+                <span class="au-text">{{ current_user.username }}<small>مدیر</small></span>
             </a>
         </div>
     </header>
@@ -65,7 +83,10 @@
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 {% for category, message in messages %}
-                    <div class="flash flash-{{ category }}">{{ message }}</div>
+                    <div class="flash flash-{{ category }}">
+                        {{ icon('check-circle' if category == 'success' else ('x-circle' if category == 'danger' else 'info'), 17) }}
+                        <span>{{ message }}</span>
+                    </div>
                 {% endfor %}
             {% endif %}
         {% endwith %}
@@ -75,8 +96,8 @@
 
 <div class="notif-panel" id="notif-panel">
     <div class="notif-head">
-        <b>اعلان‌ها</b>
-        <button id="notif-read-all" class="btn-ghost" style="padding:4px 10px;border:none;background:none;color:var(--teal);cursor:pointer;font-weight:700">خوانده شد</button>
+        <b>{{ icon('bell', 16) }} اعلان‌ها</b>
+        <button id="notif-read-all" class="link-btn">خوانده شد</button>
     </div>
     <div id="notif-list" class="notif-list"></div>
 </div>

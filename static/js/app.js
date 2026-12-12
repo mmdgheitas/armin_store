@@ -6,13 +6,27 @@
 
     const CSRF = window.APP.csrfToken;
 
+    /* ---------------------------------------------- آیکون‌های SVG برای JS */
+    const ICON_PATHS = {
+        success: '<circle cx="12" cy="12" r="8.8"/><path d="M8.2 12.2l2.6 2.6 4.8-5"/>',
+        danger:  '<circle cx="12" cy="12" r="8.8"/><path d="M9.3 9.3l5.4 5.4M14.7 9.3l-5.4 5.4"/>',
+        info:    '<circle cx="12" cy="12" r="8.8"/><path d="M12 11v5.4M12 7.9v.1"/>',
+        close:   '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'
+    };
+    function svgIcon(name, size = 18) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name] || ICON_PATHS.info}</svg>`;
+    }
+    window.svgIcon = svgIcon;
+
     /* ---------------------------------------------- Toast */
     function toast(message, type = "success") {
         const wrap = document.getElementById("toast-wrap");
         if (!wrap) return;
         const el = document.createElement("div");
         el.className = "toast " + type;
-        el.innerHTML = (type === "success" ? "✓ " : type === "danger" ? "✕ " : "◉ ") + message;
+        el.innerHTML = svgIcon(type, 19) + "<span>" + message + "</span>";
         wrap.appendChild(el);
         setTimeout(() => {
             el.classList.add("out");
@@ -29,11 +43,12 @@
             const next = cur === "dark" ? "light" : "dark";
             document.documentElement.setAttribute("data-theme", next);
             localStorage.setItem("theme", next);
-            themeBtn.textContent = next === "dark" ? "☀" : "◐";
+            document.body.classList.toggle("is-dark", next === "dark");
         });
-        if (document.documentElement.getAttribute("data-theme") === "dark") {
-            themeBtn.textContent = "☀";
-        }
+        document.body.classList.toggle(
+            "is-dark",
+            document.documentElement.getAttribute("data-theme") === "dark"
+        );
     }
 
     /* ---------------------------------------------- هدر چسبان */
@@ -162,7 +177,7 @@
                 if (d.ok) {
                     setCartBadge(d.count);
                     btn.classList.add("added");
-                    btn.innerHTML = "✓ اضافه شد";
+                    btn.innerHTML = svgIcon("success", 17) + "<span>اضافه شد</span>";
                     setTimeout(() => {
                         btn.classList.remove("added");
                         btn.innerHTML = orig;

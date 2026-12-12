@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 
 {% block title %}پرداخت سفارش {{ order.order_number }} — {{ site_name }}{% endblock %}
 
@@ -6,7 +7,7 @@
 <div class="container">
     <div class="gateway-page">
         <div class="gateway-head">
-            <div class="g-logo">◈</div>
+            <div class="g-logo">{{ icon('shield-check', 26) }}</div>
             <h2 style="font-size:19px;font-weight:900">{{ gateway }}</h2>
             <small>درگاه پرداخت اینترنتی — شبیه‌سازی‌شده برای تست</small>
         </div>
@@ -17,8 +18,9 @@
             <div class="gateway-amount">{{ format_price(order.total) }} <small>ریال</small></div>
 
             <div class="gateway-note">
-                ⓘ این صفحه شبیه‌سازی درگاه بانکی است. در محیط عملیاتی، اطلاعات شما به درگاه واقعی
-                (مانند زرین‌پال / سامان) منتقل می‌شود و پس از تأیید، بازگشت به سایت انجام می‌گیرد.
+                {{ icon('info', 16) }}
+                <span>این صفحه شبیه‌سازی درگاه بانکی است. در محیط عملیاتی، اطلاعات شما به درگاه واقعی
+                (مانند زرین‌پال / سامان) منتقل می‌شود و پس از تأیید، بازگشت به سایت انجام می‌گیرد.</span>
             </div>
 
             <div style="background:var(--sand);border-radius:14px;padding:16px;margin-bottom:22px">
@@ -41,7 +43,7 @@
             <form method="post" action="{{ url_for('main.payment_pay', order_id=order.id) }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <button type="submit" class="btn btn-primary btn-block" style="padding:15px">
-                    ✓ پرداخت مبلغ {{ format_price(order.total) }} ریال
+                    {{ icon('lock', 18) }} پرداخت مبلغ {{ format_price(order.total) }} ریال
                 </button>
             </form>
             <form method="post" action="{{ url_for('main.payment_cancel', order_id=order.id) }}" style="margin-top:10px">

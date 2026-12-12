@@ -8,22 +8,25 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
     <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
     <script>
-        // جلوگیری از پرش تم در بارگذاری
         (function () {
             var t = localStorage.getItem('theme');
             if (t) document.documentElement.setAttribute('data-theme', t);
         })();
     </script>
+    {% from "_icons.html" import icon, star_rating %}
     {% block head %}{% endblock %}
 </head>
 <body>
 <div class="topbar">
     <div class="container">
-        <div>ارسال رایگان برای خریدهای بالای ۵٬۰۰۰٬۰۰۰ ریال</div>
+        <div class="tb-note">
+            {{ icon('truck', 15) }}
+            <span>ارسال رایگان برای خریدهای بالای ۵٬۰۰۰٬۰۰۰ ریال</span>
+        </div>
         <div class="tb-links">
-            <a href="{{ url_for('main.track_search') }}">پیگیری سفارش</a>
-            <a href="{{ url_for('main.contact') }}">تماس با ما</a>
-            <a href="{{ url_for('main.about') }}">درباره ما</a>
+            <a href="{{ url_for('main.track_search') }}">{{ icon('package', 15) }} پیگیری سفارش</a>
+            <a href="{{ url_for('main.contact') }}">{{ icon('message', 15) }} تماس با ما</a>
+            <a href="{{ url_for('main.about') }}">{{ icon('info', 15) }} درباره ما</a>
         </div>
     </div>
 </div>
@@ -32,41 +35,49 @@
     <div class="container">
         <div class="header-inner">
             <a href="{{ url_for('main.index') }}" class="logo">
-                <span class="logo-mark">آ</span>
-                <span>{{ site_name }}<small>{{ site_tagline }}</small></span>
+                <span class="logo-mark">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 2.9L20 7v10l-8 4.1L4 17V7z"/><path d="M4 7l8 4.1L20 7"/><path d="M12 11.1V21"/>
+                    </svg>
+                </span>
+                <span class="logo-text">{{ site_name }}<small>{{ site_tagline }}</small></span>
             </a>
 
             <div class="search-box">
                 <form action="{{ url_for('main.products') }}" method="get" role="search">
                     <input type="search" name="q" id="search-input" autocomplete="off"
                            placeholder="جستجو در {{ site_name }}...">
-                    <button type="submit" aria-label="جستجو">⌕</button>
+                    <button type="submit" aria-label="جستجو">{{ icon('search', 19) }}</button>
                 </form>
                 <div class="search-suggestions" id="search-suggestions"></div>
             </div>
 
             <div class="header-actions">
-                <button class="icon-btn" id="theme-toggle" title="تغییر حالت روشن/تاریک" aria-label="تغییر تم">◐</button>
+                <button class="icon-btn" id="theme-toggle" title="تغییر حالت روشن/تاریک" aria-label="تغییر تم">
+                    <span class="theme-sun">{{ icon('sun', 19) }}</span>
+                    <span class="theme-moon">{{ icon('moon', 19) }}</span>
+                </button>
                 {% if current_user %}
-                    <a href="{{ url_for('auth.profile') }}" class="icon-btn" title="{{ current_user.username }}" aria-label="پروفایل">◉</a>
+                    <a href="{{ url_for('auth.profile') }}" class="icon-btn" title="{{ current_user.username }}" aria-label="پروفایل">{{ icon('user', 19) }}</a>
                     {% if current_user.role == 'admin' %}
-                        <a href="{{ url_for('admin.dashboard') }}" class="icon-btn" title="پنل مدیریت" aria-label="پنل مدیریت">⚙</a>
+                        <a href="{{ url_for('admin.dashboard') }}" class="icon-btn" title="پنل مدیریت" aria-label="پنل مدیریت">{{ icon('sliders', 19) }}</a>
                     {% endif %}
                 {% else %}
-                    <a href="{{ url_for('auth.login') }}" class="icon-btn" title="ورود / ثبت‌نام" aria-label="ورود">◉</a>
+                    <a href="{{ url_for('auth.login') }}" class="icon-btn" title="ورود / ثبت‌نام" aria-label="ورود">{{ icon('user', 19) }}</a>
                 {% endif %}
-                <a href="{{ url_for('main.cart') }}" class="icon-btn" title="سبد خرید" aria-label="سبد خرید" id="cart-link">
-                    ⛬
+                <a href="{{ url_for('main.cart') }}" class="icon-btn cart-btn" title="سبد خرید" aria-label="سبد خرید" id="cart-link">
+                    {{ icon('cart', 20) }}
                     <span class="cart-badge {% if cart_count %}show{% endif %}" id="cart-badge">{{ to_fa(cart_count) }}</span>
                 </a>
-                <button class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="منو">☰</button>
+                <button class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="منو">{{ icon('menu', 21) }}</button>
             </div>
         </div>
         <div class="mobile-search">
             <div class="search-box" style="max-width:none">
                 <form action="{{ url_for('main.products') }}" method="get" role="search">
                     <input type="search" name="q" placeholder="جستجو...">
-                    <button type="submit" aria-label="جستجو">⌕</button>
+                    <button type="submit" aria-label="جستجو">{{ icon('search', 19) }}</button>
                 </form>
             </div>
         </div>
@@ -91,7 +102,10 @@
             {% if messages %}
                 <div style="padding-top:18px">
                     {% for category, message in messages %}
-                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                        <div class="flash flash-{{ category }}">
+                            {{ icon('check-circle' if category == 'success' else ('x-circle' if category == 'danger' else 'info'), 18) }}
+                            <span>{{ message }}</span>
+                        </div>
                     {% endfor %}
                 </div>
             {% endif %}
@@ -105,8 +119,13 @@
         <div class="footer-grid">
             <div class="footer-about">
                 <div class="logo" style="color:#fff;margin-bottom:14px">
-                    <span class="logo-mark">آ</span>
-                    <span>{{ site_name }}<small style="color:#8ba298">{{ site_tagline }}</small></span>
+                    <span class="logo-mark">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 2.9L20 7v10l-8 4.1L4 17V7z"/><path d="M4 7l8 4.1L20 7"/><path d="M12 11.1V21"/>
+                        </svg>
+                    </span>
+                    <span class="logo-text">{{ site_name }}<small style="color:#9aa1c4">{{ site_tagline }}</small></span>
                 </div>
                 <p>{{ site_name }} یک فروشگاه آنلاین مستقل است که با تمرکز روی تجربه خرید ساده، شفاف و سریع ساخته شده. همه کالاها با گارانتی اصالت و امکان بازگشت ۷ روزه ارائه می‌شوند.</p>
             </div>
@@ -130,18 +149,18 @@
             <div>
                 <h4>پشتیبانی</h4>
                 <ul class="footer-contact">
-                    <li><span>☎</span> {{ support_phone }}</li>
-                    <li><span>✉</span> {{ support_email }}</li>
-                    <li><span>◷</span> شنبه تا پنجشنبه، ۹ تا ۱۸</li>
+                    <li>{{ icon('phone', 16) }} <span>{{ support_phone }}</span></li>
+                    <li>{{ icon('mail', 16) }} <span style="direction:ltr">{{ support_email }}</span></li>
+                    <li>{{ icon('clock', 16) }} <span>شنبه تا پنجشنبه، ۹ تا ۱۸</span></li>
                 </ul>
             </div>
         </div>
         <div class="footer-bottom">
             <div>© {{ to_fa(1403) }} {{ site_name }} — تمام حقوق محفوظ است.</div>
             <div class="pay-badges">
-                <span>پرداخت امن</span>
-                <span>درگاه بانکی</span>
-                <span>ضمانت بازگشت</span>
+                <span>{{ icon('lock', 13) }} پرداخت امن</span>
+                <span>{{ icon('card', 13) }} درگاه بانکی</span>
+                <span>{{ icon('refresh', 13) }} ضمانت بازگشت</span>
             </div>
         </div>
     </div>

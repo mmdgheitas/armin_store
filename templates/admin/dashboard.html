@@ -1,4 +1,5 @@
 {% extends "admin/base_admin.html" %}
+{% from "_icons.html" import icon %}
 
 {% block title %}داشبورد{% endblock %}
 {% block page_title %}داشبورد{% endblock %}
@@ -7,30 +8,30 @@
 <!-- کارت‌های آمار -->
 <div class="stat-grid">
     <div class="stat-card c-teal">
-        <div class="sc-head"><div class="sc-label">فروش کل</div><div class="sc-icon">₨</div></div>
+        <div class="sc-head"><div class="sc-label">فروش کل</div><div class="sc-icon">{{ icon('wallet', 20) }}</div></div>
         <div class="sc-value">{{ format_price(stats.total_revenue) }} <small>ریال</small></div>
         <div class="sc-foot">امروز: {{ format_price(stats.today_revenue) }} ریال</div>
     </div>
     <div class="stat-card c-amber">
-        <div class="sc-head"><div class="sc-label">سفارش‌ها</div><div class="sc-icon">▤</div></div>
+        <div class="sc-head"><div class="sc-label">سفارش‌ها</div><div class="sc-icon">{{ icon('receipt', 20) }}</div></div>
         <div class="sc-value">{{ to_fa(stats.total_orders) }}</div>
         <div class="sc-foot">امروز: {{ to_fa(stats.today_orders) }} سفارش</div>
     </div>
     <div class="stat-card c-info">
-        <div class="sc-head"><div class="sc-label">کاربران</div><div class="sc-icon">◉</div></div>
+        <div class="sc-head"><div class="sc-label">کاربران</div><div class="sc-icon">{{ icon('users', 20) }}</div></div>
         <div class="sc-value">{{ to_fa(stats.total_users) }}</div>
         <div class="sc-foot">بازدید امروز: {{ to_fa(stats.today_views) }}</div>
     </div>
     <div class="stat-card c-danger">
-        <div class="sc-head"><div class="sc-label">در انتظار پرداخت</div><div class="sc-icon">◔</div></div>
+        <div class="sc-head"><div class="sc-label">در انتظار پرداخت</div><div class="sc-icon">{{ icon('clock', 20) }}</div></div>
         <div class="sc-value">{{ to_fa(stats.pending_orders) }}</div>
         <div class="sc-foot">نظرهای در انتظار تأیید: {{ to_fa(stats.pending_comments) }}</div>
     </div>
     <div class="stat-card">
-        <div class="sc-head"><div class="sc-label">محصولات</div><div class="sc-icon">▧</div></div>
+        <div class="sc-head"><div class="sc-label">محصولات</div><div class="sc-icon">{{ icon('package', 20) }}</div></div>
         <div class="sc-value">{{ to_fa(stats.total_products) }}</div>
         <div class="sc-foot">
-            {% if stats.low_stock %}<span style="color:var(--danger);font-weight:700">⚠ {{ to_fa(stats.low_stock) }} محصول موجودی کم</span>
+            {% if stats.low_stock %}<span style="color:var(--danger);font-weight:700">{{ icon('alert', 14) }} {{ to_fa(stats.low_stock) }} محصول موجودی کم</span>
             {% else %}موجودی همه محصولات مناسب است{% endif %}
         </div>
     </div>
@@ -85,7 +86,7 @@
     <!-- موجودی کم -->
     <div class="panel">
         <div class="panel-head"><h3>هشدار موجودی</h3>
-            <a href="{{ url_for('admin.products') }}" style="font-size:12.5px;color:var(--teal);font-weight:700">مدیریت محصولات</a></div>
+            <a href="{{ url_for('admin.products') }}" class="panel-link">مدیریت محصولات {{ icon('arrow-left', 14) }}</a></div>
         <div class="table-wrap">
             <table class="admin-table">
                 <thead><tr><th>محصول</th><th>موجودی</th><th>اقدام</th></tr></thead>
@@ -94,10 +95,10 @@
                     <tr>
                         <td>{{ p.name }}</td>
                         <td><span style="color:var(--danger);font-weight:800">{{ to_fa(p.stock) }}</span></td>
-                        <td><a href="{{ url_for('admin.product_edit', product_id=p.id) }}" class="tbl-btn">✎</a></td>
+                        <td><a href="{{ url_for('admin.product_edit', product_id=p.id) }}" class="tbl-btn" title="ویرایش">{{ icon('edit', 15) }}</a></td>
                     </tr>
                     {% else %}
-                    <tr><td colspan="3" class="empty-row">همه محصولات موجودی کافی دارند ✓</td></tr>
+                    <tr><td colspan="3" class="empty-row">همه محصولات موجودی کافی دارند</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
@@ -109,7 +110,7 @@
 <div class="panel">
     <div class="panel-head">
         <h3>سفارش‌های اخیر</h3>
-        <a href="{{ url_for('admin.orders') }}" style="font-size:12.5px;color:var(--teal);font-weight:700">همه سفارش‌ها ←</a>
+        <a href="{{ url_for('admin.orders') }}" class="panel-link">همه سفارش‌ها {{ icon('arrow-left', 14) }}</a>
     </div>
     <div class="table-wrap">
         <table class="admin-table">
@@ -124,7 +125,7 @@
                     <td>{{ format_price(o.total) }}</td>
                     <td><span class="status-pill st-{{ o.status }}">{{ statuses.get(o.status, o.status) }}</span></td>
                     <td style="font-size:12.5px;color:var(--muted)">{{ jalali_date(o.created_at) }}</td>
-                    <td><a href="{{ url_for('admin.order_detail', order_id=o.id) }}" class="tbl-btn">›</a></td>
+                    <td><a href="{{ url_for('admin.order_detail', order_id=o.id) }}" class="tbl-btn" title="جزئیات">{{ icon('chevron-left', 16) }}</a></td>
                 </tr>
                 {% else %}
                 <tr><td colspan="6" class="empty-row">سفارشی ثبت نشده است</td></tr>

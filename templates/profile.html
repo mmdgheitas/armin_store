@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_macros.html" import status_pill %}
+{% from "_icons.html" import icon %}
 
 {% block title %}حساب کاربری — {{ site_name }}{% endblock %}
 
@@ -21,15 +22,15 @@
             <div class="summary-row"><span>تعداد سفارش</span><span>{{ to_fa(orders|length) }}</span></div>
             {% if user.phone %}<div class="summary-row"><span>موبایل</span><span>{{ to_fa(user.phone) }}</span></div>{% endif %}
             {% if user.role == 'admin' %}
-            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-amber btn-block" style="margin-top:14px">پنل مدیریت</a>
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-amber btn-block" style="margin-top:14px">{{ icon('sliders', 16) }} پنل مدیریت</a>
             {% endif %}
-            <a href="{{ url_for('auth.logout') }}" class="btn btn-outline btn-block" style="margin-top:10px">خروج از حساب</a>
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-outline btn-block" style="margin-top:10px">{{ icon('logout', 16) }} خروج از حساب</a>
         </aside>
 
         <div>
             <div class="section-head" style="margin-top:0">
                 <div><h2>سفارش‌های اخیر</h2></div>
-                <a href="{{ url_for('main.my_orders') }}" class="more-link">همه سفارش‌ها ←</a>
+                <a href="{{ url_for('main.my_orders') }}" class="more-link">همه سفارش‌ها {{ icon('arrow-left', 16) }}</a>
             </div>
             {% if orders %}
                 {% for o in orders[:5] %}
@@ -46,7 +47,7 @@
                 {% endfor %}
             {% else %}
                 <div class="empty-state">
-                    <div class="big">▤</div>
+                    <div class="big">{{ icon('receipt', 46) }}</div>
                     <h3>سفارشی ثبت نشده</h3>
                     <p>با اولین خرید، سفارش‌ها اینجا نمایش داده می‌شوند.</p>
                     <a href="{{ url_for('main.products') }}" class="btn btn-primary">مشاهده محصولات</a>

@@ -2,18 +2,18 @@
    پنل مدیریت آرمین‌استور
    ============================================================ */
 .admin-body {
-    background: #f3f1ec;
+    background: var(--sand);
     min-height: 100vh;
 }
-[data-theme="dark"] .admin-body { background: #0c1211; }
+[data-theme="dark"] .admin-body { background: #0b0d16; }
 
 .admin-sidebar {
     position: fixed;
     inset-block: 0;
     inset-inline-start: 0;
-    width: 258px;
-    background: #10201c;
-    color: #c9d6d0;
+    width: 262px;
+    background: linear-gradient(178deg, #171a2b 0%, #1c2040 100%);
+    color: #c2c6dc;
     display: flex;
     flex-direction: column;
     z-index: 200;
@@ -30,15 +30,17 @@
     font-size: 16.5px;
 }
 .admin-logo .logo-mark { width: 38px; height: 38px; font-size: 18px; border-radius: 11px; }
-.admin-logo small { display: block; font-size: 10.5px; color: #7e968c; font-weight: 500; }
+.admin-logo-text { line-height: 1.25; }
+.admin-logo small { display: block; font-size: 10.5px; color: #878db3; font-weight: 500; }
+.admin-logo .ico { display: none; }
 
 .admin-nav { flex: 1; overflow-y: auto; padding: 14px 12px; }
 .admin-nav::-webkit-scrollbar { width: 5px; }
-.admin-nav::-webkit-scrollbar-thumb { background: #22382f; }
+.admin-nav::-webkit-scrollbar-thumb { background: #2b3057; }
 .anav-group {
     font-size: 10.5px;
     font-weight: 700;
-    color: #5e756b;
+    color: #666c94;
     letter-spacing: .4px;
     padding: 16px 12px 6px;
 }
@@ -53,13 +55,14 @@
     transition: var(--transition);
     margin-bottom: 2px;
 }
-.anav span { width: 20px; text-align: center; opacity: .8; font-size: 16px; }
+.anav .ico { opacity: .78; }
 .anav:hover { background: rgba(255, 255, 255, .06); color: #fff; }
-.anav.active { background: var(--teal); color: #fff; box-shadow: 0 6px 16px rgba(14, 124, 107, .35); }
+.anav.active { background: var(--brand); color: #fff; box-shadow: 0 6px 18px rgba(58, 63, 143, .45); }
+.anav.active .ico { opacity: 1; }
 .anav em {
     margin-inline-start: auto;
-    background: var(--amber);
-    color: #2a1d05;
+    background: var(--accent);
+    color: #fff;
     font-style: normal;
     font-size: 11px;
     font-weight: 800;
@@ -73,8 +76,14 @@
     justify-content: space-between;
     font-size: 12.5px;
 }
-.admin-sidebar-foot a { color: #8ba298; transition: color .2s; }
-.admin-sidebar-foot a:hover { color: var(--amber); }
+.admin-sidebar-foot a {
+    color: #8f95ba;
+    transition: color .2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.admin-sidebar-foot a:hover { color: var(--accent); }
 
 .admin-main {
     margin-inline-start: 258px;
@@ -109,7 +118,7 @@
     cursor: pointer;
     transition: var(--transition);
 }
-.notif-btn:hover { background: var(--teal-soft); color: var(--teal); }
+.notif-btn:hover { background: var(--brand-soft); color: var(--brand); }
 .notif-badge {
     position: absolute;
     top: 0;
@@ -128,7 +137,7 @@
 .admin-avatar {
     width: 36px; height: 36px;
     border-radius: 50%;
-    background: var(--teal);
+    background: var(--brand);
     color: #fff;
     display: grid;
     place-items: center;
@@ -169,7 +178,7 @@
     border-bottom: 1px solid var(--line);
     transition: background .15s;
 }
-.notif-item:hover { background: var(--teal-soft); }
+.notif-item:hover { background: var(--brand-soft); }
 .notif-item b { display: block; font-size: 13.5px; font-weight: 700; }
 .notif-item small { color: var(--muted); font-size: 11.5px; }
 .notif-empty { padding: 34px 18px; text-align: center; color: var(--muted); font-size: 13.5px; }
@@ -208,20 +217,20 @@
     display: grid;
     place-items: center;
     font-size: 20px;
-    background: var(--teal-soft);
-    color: var(--teal);
+    background: var(--brand-soft);
+    color: var(--brand);
 }
 .stat-card .sc-label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
 .stat-card .sc-value { font-size: 25px; font-weight: 900; line-height: 1.3; }
 .stat-card .sc-value small { font-size: 12.5px; color: var(--muted); font-weight: 600; }
 .stat-card .sc-foot { font-size: 12px; color: var(--muted); margin-top: 5px; }
-.stat-card.c-amber .sc-icon { background: var(--amber-soft); color: var(--amber); }
+.stat-card.c-amber .sc-icon { background: var(--accent-soft); color: var(--accent); }
 .stat-card.c-danger .sc-icon { background: #fdecec; color: var(--danger); }
-.stat-card.c-info .sc-icon { background: #e8f1fd; color: #1d4e89; }
-.stat-card.c-amber { color: var(--amber); }
+.stat-card.c-info .sc-icon { background: var(--mint-soft); color: var(--mint); }
+.stat-card.c-amber { color: var(--accent); }
 .stat-card.c-danger { color: var(--danger); }
-.stat-card.c-info { color: #1d4e89; }
-.stat-card.c-teal { color: var(--teal); }
+.stat-card.c-info { color: var(--mint); }
+.stat-card.c-teal { color: var(--brand); }
 
 /* ---------- پنل‌ها ---------- */
 .panel {
@@ -259,7 +268,7 @@
     white-space: nowrap;
 }
 .admin-table td { padding: 12px 16px; border-top: 1px solid var(--line); vertical-align: middle; }
-.admin-table tr:hover td { background: var(--teal-soft); }
+.admin-table tr:hover td { background: var(--brand-soft); }
 .admin-table img.thumb {
     width: 46px; height: 46px;
     border-radius: 10px;
@@ -279,7 +288,7 @@
     font-size: 14px;
     transition: var(--transition);
 }
-.tbl-btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+.tbl-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
 .tbl-btn.danger:hover { border-color: var(--danger); color: var(--danger); background: #fdecec; }
 .tbl-btn.confirm:hover { border-color: var(--success); color: var(--success); background: #e6f6ee; }
 .empty-row { text-align: center; padding: 40px; color: var(--muted); }
@@ -296,8 +305,8 @@
     font-weight: 700;
     transition: var(--transition);
 }
-.page-btn:hover { border-color: var(--teal); color: var(--teal); }
-.page-btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+.page-btn:hover { border-color: var(--brand); color: var(--brand); }
+.page-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
 
 /* ---------- فرم‌های ادمین ---------- */
 .admin-form { display: grid; gap: 18px; }
@@ -313,7 +322,7 @@
     font-weight: 700;
     cursor: pointer;
 }
-.switch input { width: 42px; height: 23px; accent-color: var(--teal); cursor: pointer; }
+.switch input { width: 42px; height: 23px; accent-color: var(--brand); cursor: pointer; }
 .file-drop {
     border: 2px dashed var(--line);
     border-radius: 14px;
@@ -324,7 +333,7 @@
     transition: var(--transition);
     font-size: 13.5px;
 }
-.file-drop:hover, .file-drop.dragover { border-color: var(--teal); background: var(--teal-soft); color: var(--teal); }
+.file-drop:hover, .file-drop.dragover { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
 .file-drop input { display: none; }
 .img-preview { max-width: 140px; border-radius: 12px; margin-top: 10px; border: 1px solid var(--line); }
 
@@ -339,10 +348,10 @@
     font-weight: 700;
     font-size: 13px;
     cursor: pointer;
-    color: var(--teal);
+    color: var(--brand);
     transition: var(--transition);
 }
-.add-spec-btn:hover { background: var(--teal-soft); border-color: var(--teal); }
+.add-spec-btn:hover { background: var(--brand-soft); border-color: var(--brand); }
 
 /* ---------- ریسپانسیو ---------- */
 @media (max-width: 1100px) {
@@ -363,3 +372,14 @@
 
 /* برچسب فایل در فرم آپلود */
 .fd-label { display: inline-block; font-size: 13px; }
+
+
+/* ---------- تکمیل نسخه آیکونی ---------- */
+.tbl-btn .ico { pointer-events: none; }
+.admin-page-title { display: flex; align-items: center; gap: 8px; }
+.stat-card .sc-icon .ico { opacity: .95; }
+.admin-table .status-pill { white-space: nowrap; }
+.panel-head .ico { opacity: .8; }
+.notif-head b { display: inline-flex; align-items: center; gap: 7px; }
+.file-drop .ico { color: var(--brand); margin-bottom: 6px; }
+.spec-row .tbl-btn { width: 40px; }
