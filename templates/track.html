@@ -103,7 +103,7 @@
             const total = stepsEl.querySelectorAll(".track-step").length;
             const pct = (cur / (total - 1)) * 100;
             const prog = document.getElementById("track-progress");
-            prog.style.width = "calc(" + pct + "% - 0px)";
+            prog.style.width = "calc(" + (pct * 0.8) + "%)";
         }
         // AJAX polling وضعیت سفارش هر ۳۰ ثانیه
         const orderNumber = "{{ order.order_number }}" || "";
