@@ -21,7 +21,7 @@
     <div class="container">
         <div class="tb-note">
             {{ icon('truck', 15) }}
-            <span>ارسال رایگان برای خریدهای بالای ۵٬۰۰۰٬۰۰۰ ریال</span>
+            <span>فروشگاه تخصصی برنج ایرانی، حبوبات، زعفران و چای</span>
         </div>
         <div class="tb-links">
             <a href="{{ url_for('main.track_search') }}">{{ icon('package', 15) }} پیگیری سفارش</a>
@@ -84,14 +84,12 @@
     </div>
     <nav class="main-nav" id="main-nav">
         <div class="container">
-            <a href="{{ url_for('main.index') }}" class="{{ 'active' if request.endpoint == 'main.index' }}">خانه</a>
-            <a href="{{ url_for('main.products') }}" class="{{ 'active' if request.endpoint == 'main.products' and not request.args.get('category') }}">فروشگاه</a>
+            <a href="{{ url_for('main.index') }}" class="{{ 'active' if request.endpoint == 'main.index' }}">صفحه اصلی</a>
             {% for c in nav_categories %}
                 <a href="{{ url_for('main.products', category=c.slug) }}"
                    class="{{ 'active' if request.args.get('category') == c.slug }}">{{ c.name }}</a>
             {% endfor %}
-            <a href="{{ url_for('main.about') }}" class="{{ 'active' if request.endpoint == 'main.about' }}">درباره ما</a>
-            <a href="{{ url_for('main.contact') }}" class="{{ 'active' if request.endpoint == 'main.contact' }}">تماس</a>
+            <a href="{{ url_for('main.contact') }}" class="{{ 'active' if request.endpoint == 'main.contact' }}">تماس با ما</a>
         </div>
     </nav>
 </header>
@@ -127,7 +125,7 @@
                     </span>
                     <span class="logo-text">{{ site_name }}<small style="color:#9aa1c4">{{ site_tagline }}</small></span>
                 </div>
-                <p>{{ site_name }} یک فروشگاه آنلاین مستقل است که با تمرکز روی تجربه خرید ساده، شفاف و سریع ساخته شده. همه کالاها با گارانتی اصالت و امکان بازگشت ۷ روزه ارائه می‌شوند.</p>
+                <p>آرمین‌استور فروشگاهی تخصصی برای خرید برنج ایرانی، حبوبات، زعفران و چای است. تمرکز ما بر انتخاب دقیق محصول، بسته‌بندی مناسب مواد غذایی و ارائه اطلاعات شفاف درباره هر کالاست.</p>
             </div>
             <div>
                 <h4>دسترسی سریع</h4>
@@ -141,7 +139,7 @@
             <div>
                 <h4>دسته‌بندی‌ها</h4>
                 <ul>
-                    {% for c in nav_categories[:5] %}
+                    {% for c in nav_categories[:4] %}
                         <li><a href="{{ url_for('main.products', category=c.slug) }}">{{ c.name }}</a></li>
                     {% endfor %}
                 </ul>

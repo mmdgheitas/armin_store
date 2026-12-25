@@ -55,7 +55,7 @@
         <h3>اقلام سفارش</h3>
         {% for item in items %}
         <div style="display:flex;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)">
-            <img src="{{ url_for('static', filename='images/' + (item.product_image or 'products/headphones.jpg')) }}"
+            <img src="{{ url_for('static', filename='images/' + (item.product_image or 'products/rice.jpg')) }}"
                  alt="" style="width:56px;height:56px;border-radius:11px;object-fit:cover">
             <div style="flex:1">
                 <b style="font-size:14.5px">{{ item.product_name }}</b>

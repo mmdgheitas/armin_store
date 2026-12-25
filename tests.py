@@ -49,8 +49,8 @@ def main():
     c = app.test_client()
     for name, url in [
         ("صفحه اصلی", "/"), ("لیست محصولات", "/products"),
-        ("فیلتر دسته", "/products?category=digital"),
-        ("جستجو", "/products?q=هدفون"), ("صفحه محصول", "/product/هدفون-بیسیم-پرو"),
+        ("فیلتر دسته", "/products?category=rice"),
+        ("جستجو", "/products?q=برنج"), ("صفحه محصول", "/product/برنج-هاشمی-ممتاز-۵-کیلویی"),
         ("سبد خالی", "/cart"), ("ورود", "/login"), ("ثبت‌نام", "/register"),
         ("درباره", "/about"), ("تماس", "/contact"), ("قوانین", "/terms"),
     ]:
@@ -58,7 +58,7 @@ def main():
         check(name, r.status_code == 200, f"status={r.status_code}")
 
     check("صفحه ۴۰۴", c.get("/no-such-page").status_code == 404)
-    check("API پیشنهاد جستجو", c.get("/api/search-suggestions?q=هدفون").is_json)
+    check("API پیشنهاد جستجو", c.get("/api/search-suggestions?q=برنج").is_json)
     check("API تعداد سبد", c.get("/api/cart-count").is_json)
     check("دسترسی ادمین بدون ورود", c.get("/admin/").status_code == 403)
 
@@ -175,7 +175,7 @@ def main():
     check("تغییر وضعیت سفارش", "\u0627\u0631\u0633\u0627\u0644" in r.data.decode())
 
     r = admin.post("/admin/settings", data={
-        "site_name": "آرمین‌استور", "site_tagline": "خرید آنلاین با تجربه‌ای متفاوت",
+        "site_name": "آرمین‌استور", "site_tagline": "فروشگاه تخصصی برنج، حبوبات، زعفران و چای",
         "shipping_cost": "350000", "support_phone": "۰۲۱-۹۱۰۰۹۱۰۰",
         "support_email": "support@armin-store.ir", "about_text": "متن تست",
         "csrf_token": atok,
@@ -200,7 +200,7 @@ def main():
     def place_order(i):
         with app.app_context():
             from models import create_order
-            item = [{"product_id": 1, "product_name": "هدفون", "product_image": None,
+            item = [{"product_id": 1, "product_name": "برنج هاشمی", "product_image": None,
                      "price": 1000, "quantity": 2, "total": 2000}]
             data = {"order_number": f"TEST-{i}-{threading.get_ident()}",
                     "user_id": None, "customer_name": "تست", "customer_phone": "0912",

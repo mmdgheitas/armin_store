@@ -89,7 +89,7 @@
             {% for item in items %}
             <div class="summary-row" style="align-items:flex-start">
                 <span style="display:flex;gap:10px;align-items:center">
-                    <img src="{{ url_for('static', filename='images/' + (item.image or 'products/headphones.jpg')) }}"
+                    <img src="{{ url_for('static', filename='images/' + (item.image or 'products/rice.jpg')) }}"
                          alt="" style="width:38px;height:38px;border-radius:8px;object-fit:cover">
                     <span style="font-size:13px">{{ item.name|truncate(28) }}<br>
                         <small style="color:var(--muted)">{{ to_fa(item.quantity) }} عدد</small></span>

@@ -3,6 +3,7 @@
 {% from "_icons.html" import icon %}
 
 {% block title %}{{ site_name }} — {{ site_tagline }}{% endblock %}
+{% block meta_description %}خرید آنلاین برنج ایرانی، حبوبات، زعفران و چای؛ انتخابی مطمئن برای سفره‌های ایرانی با ارسال به سراسر کشور.{% endblock %}
 
 {% block content %}
 <!-- ======================== هیرو ======================== -->
@@ -10,21 +11,21 @@
     <div class="hero-pattern"></div>
     <div class="container">
         <div class="hero-copy">
-            <div class="hero-badge"><span class="dot"></span> ارسال رایگان بالای ۵ میلیون ریال</div>
-            <h1>خرید آنلاین، <span class="hl">ساده‌تر</span> از همیشه</h1>
+            <div class="hero-badge"><span class="dot"></span> فروشگاه تخصصی مواد غذایی ایرانی</div>
+            <h1>برنج، حبوبات، زعفران و چای؛ <span class="hl">با انتخابی مطمئن</span></h1>
             <p class="lead">
-                از گجت‌های روز دنیا تا اکسسوری‌های دست‌ساز — همه با گارانتی اصالت،
-                بسته‌بندی ویژه و پشتیبانی واقعی تا درِ خانه شما.
+                از برنج‌های خوش‌عطر ایرانی تا حبوبات پرمصرف، زعفران خوش‌رنگ و چای‌های خوش‌طعم؛
+                با اطلاعات شفاف هر محصول، بسته‌بندی مناسب و پشتیبانی واقعی تا درِ خانه شما.
             </p>
             <div class="hero-cta">
-                <a href="{{ url_for('main.products') }}" class="btn btn-amber">
-                    شروع خرید {{ icon('arrow-left', 18) }}
+                <a href="{{ url_for('main.products', category='rice') }}" class="btn btn-amber">
+                    مشاهده محصولات برنج {{ icon('arrow-left', 18) }}
                 </a>
-                <a href="#categories" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.22)">دسته‌بندی‌ها</a>
+                <a href="#categories" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.22)">مشاهده دسته‌بندی‌ها</a>
             </div>
             <div class="hero-stats">
-                <div class="stat"><b>{{ to_fa('۱۰۰۰+') }}</b><span>محصول متنوع</span></div>
-                <div class="stat"><b>{{ to_fa('۲۴/۷') }}</b><span>پشتیبانی آنلاین</span></div>
+                <div class="stat"><b>{{ to_fa('۴') }}</b><span>دسته تخصصی</span></div>
+                <div class="stat"><b>{{ to_fa('۱۶') }}</b><span>محصول منتخب</span></div>
                 <div class="stat"><b>{{ to_fa('۷ روز') }}</b><span>ضمانت بازگشت</span></div>
             </div>
         </div>
@@ -32,10 +33,13 @@
             {% if hero_banners %}
                 {% for b in hero_banners[:3] %}
                 <div class="hero-slide {{ 'active' if loop.first }}">
-                    <img src="{{ url_for('static', filename='images/' + (b.image or 'banners/hero.svg')) }}" alt="{{ b.title }}">
+                    <img src="{{ url_for('static', filename='images/' + (b.image or 'banners/banner-rice.jpg')) }}" alt="{{ b.title }}">
                     <div class="slide-caption">
                         <b>{{ b.title }}</b>
                         <span>{{ b.subtitle }}</span>
+                        {% if b.link %}
+                        <a class="slide-cta" href="{{ b.link }}">{{ 'مشاهده محصولات برنج' if b.link.endswith('rice') else 'مشاهده محصولات' }} {{ icon('arrow-left', 15) }}</a>
+                        {% endif %}
                     </div>
                 </div>
                 {% endfor %}
@@ -46,16 +50,16 @@
                 {% endif %}
             {% else %}
                 <div class="hero-slide active">
-                    <img src="{{ url_for('static', filename='images/products/headphones.jpg') }}" alt="فروشگاه">
+                    <img src="{{ url_for('static', filename='images/products/rice.jpg') }}" alt="برنج ایرانی">
                 </div>
             {% endif %}
             <div class="hero-float-card fc-1">
-                <img src="{{ url_for('static', filename='images/products/smartwatch.jpg') }}" alt="">
-                <div>ساعت هوشمند<small>پرفروش‌ترین این هفته</small></div>
+                <img src="{{ url_for('static', filename='images/products/rice.jpg') }}" alt="">
+                <div>برنج ایرانی<small>عطر اصیل سفره ایرانی</small></div>
             </div>
             <div class="hero-float-card fc-2">
-                <img src="{{ url_for('static', filename='images/products/sneakers.jpg') }}" alt="">
-                <div>کفش رانینگ<small>۲۵٪ تخفیف ویژه</small></div>
+                <img src="{{ url_for('static', filename='images/products/saffron.jpg') }}" alt="">
+                <div>زعفران نگین<small>رنگ و عطر دلنشین</small></div>
             </div>
         </div>
     </div>
@@ -66,16 +70,20 @@
     <div class="container">
         <div class="section-head reveal">
             <div>
-                <h2>از کجا شروع کنیم؟</h2>
-                <p>دسته‌بندی‌ها را ببینید و سریع‌تر به آنچه می‌خواهید برسید.</p>
+                <h2>دسته‌بندی محصولات</h2>
+                <p>چهار دسته تخصصی برای نیازهای روزانه آشپزخانه شما؛ برنج، حبوبات، زعفران و چای.</p>
             </div>
             <a href="{{ url_for('main.products') }}" class="more-link">همه محصولات {{ icon('arrow-left', 16) }}</a>
         </div>
         <div class="cat-grid">
-            {% set cat_icons = {'digital':'smartphone','fashion':'shirt','accessories':'glasses','home':'home','beauty':'droplet'} %}
+            {% set cat_icons = {'rice':'star','legumes':'package','saffron':'sparkle','tea':'gift'} %}
             {% for c in categories %}
             <a href="{{ url_for('main.products', category=c.slug) }}" class="cat-card reveal {{ 'reveal-d1' if loop.index % 3 == 1 }}{{ 'reveal-d2' if loop.index % 3 == 2 }}">
+                {% if c.image %}
+                <img class="cat-img" src="{{ url_for('static', filename='images/' + c.image) }}" alt="{{ c.name }}" loading="lazy">
+                {% else %}
                 <div class="cat-icon">{{ icon(cat_icons.get(c.slug, 'grid'), 26) }}</div>
+                {% endif %}
                 <b>{{ c.name }}</b>
                 <span>{{ c.description|truncate(38) if c.description else 'مشاهده محصولات' }}</span>
                 <span class="cat-arrow">{{ icon('arrow-left', 15) }}</span>
@@ -91,8 +99,8 @@
     <div class="container">
         <div class="section-head reveal">
             <div>
-                <h2>منتخب این هفته</h2>
-                <p>محصولاتی که مشتری‌های ما بیشتر از همه دوستشان داشتند.</p>
+                <h2>محصولات پرفروش</h2>
+                <p>پرطرفدارترین انتخاب‌های مشتریان از میان برنج، حبوبات، زعفران و چای.</p>
             </div>
             <a href="{{ url_for('main.products', sort='popular') }}" class="more-link">همه پرفروش‌ها {{ icon('arrow-left', 16) }}</a>
         </div>
@@ -110,13 +118,13 @@
 <section class="section" style="padding-top:0">
     <div class="container">
         <div class="promo-banner reveal">
-            <img class="bg" src="{{ url_for('static', filename='images/' + (promo_banners[0].image or 'banners/promo.svg')) }}" alt="">
+            <img class="bg" src="{{ url_for('static', filename='images/' + (promo_banners[0].image or 'banners/banner-saffron-legumes-tea.jpg')) }}" alt="">
             <div class="promo-copy">
                 <span class="promo-kicker">{{ icon('sparkle', 15) }} پیشنهاد ویژه</span>
                 <h3>{{ promo_banners[0].title }}</h3>
                 <p>{{ promo_banners[0].subtitle }}</p>
                 <a href="{{ promo_banners[0].link or url_for('main.products') }}" class="btn btn-amber">
-                    مشاهده مجموعه {{ icon('arrow-left', 17) }}
+                    مشاهده محصولات {{ icon('arrow-left', 17) }}
                 </a>
             </div>
         </div>
@@ -130,10 +138,10 @@
     <div class="container">
         <div class="section-head reveal">
             <div>
-                <h2>فرصت‌های تخفیف‌دار</h2>
-                <p>تا تمام نشده، از تخفیف‌های فعال استفاده کنید.</p>
+                <h2>پیشنهادهای تخفیف‌دار</h2>
+                <p>برخی از محصولات فروشگاه را با قیمت ویژه تهیه کنید.</p>
             </div>
-            <a href="{{ url_for('main.products', sort='cheapest') }}" class="more-link">همه تخفیف‌دارها {{ icon('arrow-left', 16) }}</a>
+            <a href="{{ url_for('main.products', sort='cheapest') }}" class="more-link">همه پیشنهادها {{ icon('arrow-left', 16) }}</a>
         </div>
         <div class="product-grid">
             {% for p in discounted %}
@@ -150,8 +158,8 @@
     <div class="container">
         <div class="section-head reveal">
             <div>
-                <h2>تازه رسیده‌ها</h2>
-                <p>جدیدترین محصولاتی که به فروشگاه اضافه شده‌اند.</p>
+                <h2>تازه‌ترین محصولات</h2>
+                <p>جدیدترین محصولات اضافه‌شده به فروشگاه.</p>
             </div>
             <a href="{{ url_for('main.products', sort='newest') }}" class="more-link">همه جدیدها {{ icon('arrow-left', 16) }}</a>
         </div>
@@ -174,15 +182,46 @@
             </div>
             <div class="feature reveal reveal-d1">
                 <div class="f-icon">{{ icon('shield-check', 22) }}</div>
-                <div><b>گارانتی اصالت کالا</b><span>همه محصولات با ضمانت اصالت و کیفیت عرضه می‌شوند</span></div>
+                <div><b>انتخاب تخصصی و شفاف</b><span>مشخصات، وزن و قیمت هر محصول پیش از خرید به‌روشنی درج شده است</span></div>
             </div>
             <div class="feature reveal reveal-d2">
                 <div class="f-icon">{{ icon('refresh', 22) }}</div>
-                <div><b>۷ روز حق بازگشت</b><span>اگر راضی نبودید، بدون دردسر مرجوع کنید</span></div>
+                <div><b>۷ روز حق بازگشت</b><span>اگر راضی نبودید، طبق شرایط بازگشت کالا را مرجوع کنید</span></div>
             </div>
             <div class="feature reveal reveal-d3">
                 <div class="f-icon">{{ icon('headset', 22) }}</div>
-                <div><b>پشتیبانی واقعی</b><span>تیم پشتیبانی هر روز هفته پاسخگوی شماست</span></div>
+                <div><b>پشتیبانی واقعی</b><span>در ساعات کاری، پاسخگوی پرسش‌های شما هستیم</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ======================== راهنمای نگهداری ======================== -->
+<section class="section" style="padding-top:0">
+    <div class="container">
+        <div class="section-head reveal">
+            <div>
+                <h2>راهنمای انتخاب و نگهداری محصولات</h2>
+                <p>چند نکته ساده برای اینکه عطر و کیفیت مواد غذایی بیشتر حفظ شود.</p>
+            </div>
+        </div>
+        <div class="features">
+            <div class="feature reveal">
+                <div class="f-icon">{{ icon('package', 22) }}</div>
+                <div><b>برنج</b><span>برنج را در جای خشک و خنک و دور از نور مستقیم، داخل ظرف دربسته نگهداری کنید.</span></div>
+            </div>
+            <div class="feature reveal reveal-d1">
+                <div class="f-icon">{{ icon('star', 22) }}</div>
+                <div><b>حبوبات</b><span>حبوبات را پیش از پخت بشویید و چند ساعت خیس کنید تا پخت یکدست‌تری داشته باشند.</span></div>
+            </div>
+            <div class="feature reveal reveal-d2">
+                <div class="f-icon">{{ icon('sparkle', 22) }}</div>
+                <div><b>زعفران</b><span>زعفران را دور از نور و رطوبت و در ظرف کاملاً دربسته نگه دارید و هنگام مصرف کم‌کم بسایید.</span></div>
+            </div>
+            <div class="feature reveal reveal-d3">
+                <div class="f-icon">{{ icon('gift', 22) }}</div>
+                <div><b>چای</b><span>چای خشک را در ظرف دربسته، دور از رطوبت و بوهای تند نگهداری کنید تا عطرش حفظ شود.</span></div>
             </div>
         </div>
     </div>
@@ -192,8 +231,8 @@
 <section class="section" style="padding-top:0">
     <div class="container">
         <div class="newsletter reveal">
-            <h3>از تخفیف‌ها جا نمانید</h3>
-            <p>ایمیل خود را وارد کنید تا اولین نفر از پیشنهادهای ویژه باخبر شوید.</p>
+            <h3>پیشنهادهای ویژه را از دست ندهید</h3>
+            <p>ایمیل خود را وارد کنید تا از تخفیف‌ها و محصولات تازه فروشگاه باخبر شوید.</p>
             <form onsubmit="event.preventDefault(); toast('ایمیل شما ثبت شد. ممنون!'); this.reset();">
                 <input type="email" placeholder="ایمیل شما..." required aria-label="ایمیل">
                 <button type="submit" class="btn btn-amber">

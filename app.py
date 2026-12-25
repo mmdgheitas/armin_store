@@ -40,7 +40,7 @@ def create_app():
             "cart_count": cart_count(),
             "csrf_token": generate_csrf_token(),
             "site_name": models.get_setting("site_name", "آرمین‌استور"),
-            "site_tagline": models.get_setting("site_tagline", "خرید آنلاین با تجربه‌ای متفاوت"),
+            "site_tagline": models.get_setting("site_tagline", "فروشگاه تخصصی برنج، حبوبات، زعفران و چای"),
             "support_phone": models.get_setting("support_phone", "۰۲۱-۹۱۰۰۹۱۰۰"),
             "support_email": models.get_setting("support_email", "support@armin-store.ir"),
             "nav_categories": models.list_categories(active_only=True),

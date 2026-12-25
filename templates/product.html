@@ -10,7 +10,7 @@
     <nav class="breadcrumb">
         <a href="{{ url_for('main.index') }}">خانه</a>
         <span class="sep">/</span>
-        <a href="{{ url_for('main.products') }}">فروشگاه</a>
+        <a href="{{ url_for('main.products') }}">همه محصولات</a>
         {% if product.category_slug %}
             <span class="sep">/</span>
             <a href="{{ url_for('main.products', category=product.category_slug) }}">{{ product.category_name }}</a>
@@ -24,7 +24,7 @@
             {% if product.discount_price %}
                 <span class="discount-badge">{{ to_fa(discount_percent(product)) }}٪ تخفیف</span>
             {% endif %}
-            <img src="{{ url_for('static', filename='images/' + (product.image or 'products/headphones.jpg')) }}"
+            <img src="{{ url_for('static', filename='images/' + (product.image or 'products/rice.jpg')) }}"
                  alt="{{ product.name }}">
         </div>
 
@@ -81,7 +81,7 @@
     <div class="pd-tabs">
         <div class="tabs-nav" role="tablist">
             <button class="active" data-tab="desc">توضیحات</button>
-            <button data-tab="specs">مشخصات فنی</button>
+            <button data-tab="specs">مشخصات محصول</button>
             <button data-tab="comments">نظرات ({{ to_fa(comments|length) }})</button>
         </div>
 
@@ -99,7 +99,7 @@
                 {% endfor %}
             </table>
             {% else %}
-            <p style="color:var(--muted)">مشخصات فنی برای این محصول ثبت نشده است.</p>
+            <p style="color:var(--muted)">مشخصات این محصول ثبت نشده است.</p>
             {% endif %}
         </div>
 

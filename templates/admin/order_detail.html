@@ -18,7 +18,7 @@
                     <tbody>
                         {% for item in items %}
                         <tr>
-                            <td><img class="thumb" src="{{ url_for('static', filename='images/' + (item.product_image or 'products/headphones.jpg')) }}" alt=""></td>
+                            <td><img class="thumb" src="{{ url_for('static', filename='images/' + (item.product_image or 'products/rice.jpg')) }}" alt=""></td>
                             <td>{{ item.product_name }}</td>
                             <td>{{ format_price(item.price) }}</td>
                             <td>{{ to_fa(item.quantity) }}</td>

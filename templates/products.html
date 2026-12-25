@@ -1,14 +1,15 @@
 {% extends "base.html" %}
 {% from "_macros.html" import product_card %}
 
-{% block title %}{% if category %}{{ category.name }}{% elif search %}جستجو: {{ search }}{% else %}فروشگاه{% endif %} — {{ site_name }}{% endblock %}
+{% block title %}{% if category %}{{ category.name }}{% elif search %}جستجو: {{ search }}{% else %}همه محصولات{% endif %} — {{ site_name }}{% endblock %}
+{% block meta_description %}{% if category and category.description %}{{ category.description }}{% else %}خرید آنلاین برنج ایرانی، حبوبات، زعفران و چای از فروشگاه آرمین‌استور.{% endif %}{% endblock %}
 
 {% block content %}
 <div class="container">
     <nav class="breadcrumb">
         <a href="{{ url_for('main.index') }}">خانه</a>
         <span class="sep">/</span>
-        <a href="{{ url_for('main.products') }}">فروشگاه</a>
+        <a href="{{ url_for('main.products') }}">همه محصولات</a>
         {% if category %}
             <span class="sep">/</span><span>{{ category.name }}</span>
         {% endif %}

@@ -21,7 +21,7 @@
         <div>
             {% for item in items %}
             <div class="cart-item" data-item="{{ item.id }}">
-                <img src="{{ url_for('static', filename='images/' + (item.image or 'products/headphones.jpg')) }}"
+                <img src="{{ url_for('static', filename='images/' + (item.image or 'products/rice.jpg')) }}"
                      alt="{{ item.name }}">
                 <div>
                     <div class="ci-name"><a href="{{ url_for('main.product_detail', slug=item.slug) }}">{{ item.name }}</a></div>
